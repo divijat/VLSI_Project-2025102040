@@ -1,0 +1,63 @@
+magic
+tech scmos
+timestamp 1794112847
+<< metal3 >>
+rect 15 106 21 120
+rect 33 106 39 132
+rect 60 106 66 144
+rect 85 106 91 144
+rect 103 106 109 132
+rect 130 106 136 156
+rect 155 106 161 132
+rect 173 106 179 156
+rect 200 106 206 168
+rect 225 106 231 168
+rect 252 106 258 180
+<< m4contact >>
+rect 252 180 258 186
+rect 200 168 206 174
+rect 130 156 136 162
+rect 60 144 66 150
+rect 33 132 39 138
+rect 15 120 21 126
+rect 85 144 91 150
+rect 103 132 109 138
+rect 173 156 179 162
+rect 155 132 161 138
+rect 225 168 231 174
+<< metal4 >>
+rect 206 168 225 174
+rect 136 156 173 162
+rect 66 144 85 150
+rect 39 132 103 138
+rect 109 132 155 138
+use dff_s1  dff_s1_0
+timestamp 1794112823
+transform 1 0 0 0 1 0
+box 0 0 70 128
+use dff_s2  dff_s2_0
+timestamp 1794112824
+transform 1 0 70 0 1 0
+box 0 0 70 128
+use dff_s3  dff_s3_0
+timestamp 1794112824
+transform 1 0 140 0 1 0
+box 0 0 70 128
+use dff_s4  dff_s4_0
+timestamp 1794112824
+transform 1 0 210 0 1 0
+box 0 0 52 128
+<< labels >>
+rlabel m4contact 15 120 21 126 5 d
+port 1 s
+rlabel m4contact 33 132 39 138 5 clk
+port 2 s
+rlabel m4contact 60 144 66 150 5 x1
+port 3 s
+rlabel m4contact 130 156 136 162 5 x2
+port 4 s
+rlabel m4contact 200 168 206 174 5 x3
+port 5 s
+rlabel m4contact 252 180 258 186 5 q
+port 6 s
+<< end >>

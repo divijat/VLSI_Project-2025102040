@@ -1,0 +1,41 @@
+magic
+tech scmos
+timestamp 1794112847
+<< metal3 >>
+rect 12 106 18 120
+rect 30 106 36 132
+rect 54 106 60 144
+rect 79 106 85 120
+rect 97 106 103 132
+rect 115 106 121 144
+rect 142 106 148 156
+<< m4contact >>
+rect 142 156 148 162
+rect 54 144 60 150
+rect 30 132 36 138
+rect 12 120 18 126
+rect 115 144 121 150
+rect 97 132 103 138
+rect 79 120 85 126
+<< metal4 >>
+rect 60 144 115 150
+rect 36 132 97 138
+rect 18 120 79 126
+use aoi21  aoi21_0
+timestamp 1794112823
+transform 1 0 64 0 1 0
+box 0 0 88 128
+use nor2  nor2_0
+timestamp 1794112823
+transform 1 0 0 0 1 0
+box 0 0 64 128
+<< labels >>
+rlabel m4contact 12 120 18 126 5 a
+port 1 s
+rlabel m4contact 30 132 36 138 5 b
+port 2 s
+rlabel m4contact 54 144 60 150 5 n
+port 3 s
+rlabel m4contact 142 156 148 162 5 out
+port 4 s
+<< end >>

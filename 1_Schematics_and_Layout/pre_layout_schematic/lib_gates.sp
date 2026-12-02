@@ -1,0 +1,119 @@
+* lib_gates.sp - Gate library: nand2, nor2, aoi21, oai21, aoi3, xor2, xnor2 (Part I)
+* Divijat Somani, 2025102040
+* Models: TSMC 180 nm (models/TSMC_180nm.txt, BSIM3 VERSION 3.2.4); L = 0.18 um, VDD = 1.8 V
+.subckt nand2 a b y vdd gnd wn=10 wp=13
+MPA y a vdd vdd CMOSP W={wp*LAMBDA} L={2*LAMBDA}
++ AS={5*LAMBDA*wp*LAMBDA} PS={10*LAMBDA+2*wp*LAMBDA}
++ AD={5*LAMBDA*wp*LAMBDA} PD={10*LAMBDA+2*wp*LAMBDA}
+MPB y b vdd vdd CMOSP W={wp*LAMBDA} L={2*LAMBDA}
++ AS={5*LAMBDA*wp*LAMBDA} PS={10*LAMBDA+2*wp*LAMBDA}
++ AD={5*LAMBDA*wp*LAMBDA} PD={10*LAMBDA+2*wp*LAMBDA}
+MNA y a nm gnd CMOSN W={wn*LAMBDA} L={2*LAMBDA}
++ AS={5*LAMBDA*wn*LAMBDA} PS={10*LAMBDA+2*wn*LAMBDA}
++ AD={5*LAMBDA*wn*LAMBDA} PD={10*LAMBDA+2*wn*LAMBDA}
+MNB nm b gnd gnd CMOSN W={wn*LAMBDA} L={2*LAMBDA}
++ AS={5*LAMBDA*wn*LAMBDA} PS={10*LAMBDA+2*wn*LAMBDA}
++ AD={5*LAMBDA*wn*LAMBDA} PD={10*LAMBDA+2*wn*LAMBDA}
+.ends nand2
+.subckt nor2 a b y vdd gnd wn=5 wp=26
+MPA pm a vdd vdd CMOSP W={wp*LAMBDA} L={2*LAMBDA}
++ AS={5*LAMBDA*wp*LAMBDA} PS={10*LAMBDA+2*wp*LAMBDA}
++ AD={5*LAMBDA*wp*LAMBDA} PD={10*LAMBDA+2*wp*LAMBDA}
+MPB y b pm vdd CMOSP W={wp*LAMBDA} L={2*LAMBDA}
++ AS={5*LAMBDA*wp*LAMBDA} PS={10*LAMBDA+2*wp*LAMBDA}
++ AD={5*LAMBDA*wp*LAMBDA} PD={10*LAMBDA+2*wp*LAMBDA}
+MNA y a gnd gnd CMOSN W={wn*LAMBDA} L={2*LAMBDA}
++ AS={5*LAMBDA*wn*LAMBDA} PS={10*LAMBDA+2*wn*LAMBDA}
++ AD={5*LAMBDA*wn*LAMBDA} PD={10*LAMBDA+2*wn*LAMBDA}
+MNB y b gnd gnd CMOSN W={wn*LAMBDA} L={2*LAMBDA}
++ AS={5*LAMBDA*wn*LAMBDA} PS={10*LAMBDA+2*wn*LAMBDA}
++ AD={5*LAMBDA*wn*LAMBDA} PD={10*LAMBDA+2*wn*LAMBDA}
+.ends nor2
+.subckt aoi21 a b c y vdd gnd wnab=10 wnc=5 wp=26
+MPA pm a vdd vdd CMOSP W={wp*LAMBDA} L={2*LAMBDA}
++ AS={5*LAMBDA*wp*LAMBDA} PS={10*LAMBDA+2*wp*LAMBDA}
++ AD={5*LAMBDA*wp*LAMBDA} PD={10*LAMBDA+2*wp*LAMBDA}
+MPB pm b vdd vdd CMOSP W={wp*LAMBDA} L={2*LAMBDA}
++ AS={5*LAMBDA*wp*LAMBDA} PS={10*LAMBDA+2*wp*LAMBDA}
++ AD={5*LAMBDA*wp*LAMBDA} PD={10*LAMBDA+2*wp*LAMBDA}
+MPC y c pm vdd CMOSP W={wp*LAMBDA} L={2*LAMBDA}
++ AS={5*LAMBDA*wp*LAMBDA} PS={10*LAMBDA+2*wp*LAMBDA}
++ AD={5*LAMBDA*wp*LAMBDA} PD={10*LAMBDA+2*wp*LAMBDA}
+MNA y a nm gnd CMOSN W={wnab*LAMBDA} L={2*LAMBDA}
++ AS={5*LAMBDA*wnab*LAMBDA} PS={10*LAMBDA+2*wnab*LAMBDA}
++ AD={5*LAMBDA*wnab*LAMBDA} PD={10*LAMBDA+2*wnab*LAMBDA}
+MNB nm b gnd gnd CMOSN W={wnab*LAMBDA} L={2*LAMBDA}
++ AS={5*LAMBDA*wnab*LAMBDA} PS={10*LAMBDA+2*wnab*LAMBDA}
++ AD={5*LAMBDA*wnab*LAMBDA} PD={10*LAMBDA+2*wnab*LAMBDA}
+MNC y c gnd gnd CMOSN W={wnc*LAMBDA} L={2*LAMBDA}
++ AS={5*LAMBDA*wnc*LAMBDA} PS={10*LAMBDA+2*wnc*LAMBDA}
++ AD={5*LAMBDA*wnc*LAMBDA} PD={10*LAMBDA+2*wnc*LAMBDA}
+.ends aoi21
+.subckt oai21 a b c y vdd gnd wn=10 wpab=26 wpc=13
+MPA pm a vdd vdd CMOSP W={wpab*LAMBDA} L={2*LAMBDA}
++ AS={5*LAMBDA*wpab*LAMBDA} PS={10*LAMBDA+2*wpab*LAMBDA}
++ AD={5*LAMBDA*wpab*LAMBDA} PD={10*LAMBDA+2*wpab*LAMBDA}
+MPB y b pm vdd CMOSP W={wpab*LAMBDA} L={2*LAMBDA}
++ AS={5*LAMBDA*wpab*LAMBDA} PS={10*LAMBDA+2*wpab*LAMBDA}
++ AD={5*LAMBDA*wpab*LAMBDA} PD={10*LAMBDA+2*wpab*LAMBDA}
+MPC y c vdd vdd CMOSP W={wpc*LAMBDA} L={2*LAMBDA}
++ AS={5*LAMBDA*wpc*LAMBDA} PS={10*LAMBDA+2*wpc*LAMBDA}
++ AD={5*LAMBDA*wpc*LAMBDA} PD={10*LAMBDA+2*wpc*LAMBDA}
+MNA y a nm gnd CMOSN W={wn*LAMBDA} L={2*LAMBDA}
++ AS={5*LAMBDA*wn*LAMBDA} PS={10*LAMBDA+2*wn*LAMBDA}
++ AD={5*LAMBDA*wn*LAMBDA} PD={10*LAMBDA+2*wn*LAMBDA}
+MNB y b nm gnd CMOSN W={wn*LAMBDA} L={2*LAMBDA}
++ AS={5*LAMBDA*wn*LAMBDA} PS={10*LAMBDA+2*wn*LAMBDA}
++ AD={5*LAMBDA*wn*LAMBDA} PD={10*LAMBDA+2*wn*LAMBDA}
+MNC nm c gnd gnd CMOSN W={wn*LAMBDA} L={2*LAMBDA}
++ AS={5*LAMBDA*wn*LAMBDA} PS={10*LAMBDA+2*wn*LAMBDA}
++ AD={5*LAMBDA*wn*LAMBDA} PD={10*LAMBDA+2*wn*LAMBDA}
+.ends oai21
+.subckt aoi3 a b1 b2 c1 c2 c3 y vdd gnd
++ wna=8 wnb=10 wnc1=10 wnc2=15 wnc3=20
++ wpa=45 wpb=30 wpc=16
+MPA p1 a vdd vdd CMOSP W={wpa*LAMBDA} L={2*LAMBDA}
++ AS={5*LAMBDA*wpa*LAMBDA} PS={10*LAMBDA+2*wpa*LAMBDA}
++ AD={5*LAMBDA*wpa*LAMBDA} PD={10*LAMBDA+2*wpa*LAMBDA}
+MPB1 p2 b1 p1 vdd CMOSP W={wpb*LAMBDA} L={2*LAMBDA}
++ AS={5*LAMBDA*wpb*LAMBDA} PS={10*LAMBDA+2*wpb*LAMBDA}
++ AD={5*LAMBDA*wpb*LAMBDA} PD={10*LAMBDA+2*wpb*LAMBDA}
+MPB2 p2 b2 p1 vdd CMOSP W={wpb*LAMBDA} L={2*LAMBDA}
++ AS={5*LAMBDA*wpb*LAMBDA} PS={10*LAMBDA+2*wpb*LAMBDA}
++ AD={5*LAMBDA*wpb*LAMBDA} PD={10*LAMBDA+2*wpb*LAMBDA}
+MPC1 y c1 p2 vdd CMOSP W={wpc*LAMBDA} L={2*LAMBDA}
++ AS={5*LAMBDA*wpc*LAMBDA} PS={10*LAMBDA+2*wpc*LAMBDA}
++ AD={5*LAMBDA*wpc*LAMBDA} PD={10*LAMBDA+2*wpc*LAMBDA}
+MPC2 y c2 p2 vdd CMOSP W={wpc*LAMBDA} L={2*LAMBDA}
++ AS={5*LAMBDA*wpc*LAMBDA} PS={10*LAMBDA+2*wpc*LAMBDA}
++ AD={5*LAMBDA*wpc*LAMBDA} PD={10*LAMBDA+2*wpc*LAMBDA}
+MPC3 y c3 p2 vdd CMOSP W={wpc*LAMBDA} L={2*LAMBDA}
++ AS={5*LAMBDA*wpc*LAMBDA} PS={10*LAMBDA+2*wpc*LAMBDA}
++ AD={5*LAMBDA*wpc*LAMBDA} PD={10*LAMBDA+2*wpc*LAMBDA}
+MNA y a gnd gnd CMOSN W={wna*LAMBDA} L={2*LAMBDA}
++ AS={5*LAMBDA*wna*LAMBDA} PS={10*LAMBDA+2*wna*LAMBDA}
++ AD={5*LAMBDA*wna*LAMBDA} PD={10*LAMBDA+2*wna*LAMBDA}
+MNB1 y b1 nb gnd CMOSN W={wnb*LAMBDA} L={2*LAMBDA}
++ AS={5*LAMBDA*wnb*LAMBDA} PS={10*LAMBDA+2*wnb*LAMBDA}
++ AD={5*LAMBDA*wnb*LAMBDA} PD={10*LAMBDA+2*wnb*LAMBDA}
+MNB2 nb b2 gnd gnd CMOSN W={wnb*LAMBDA} L={2*LAMBDA}
++ AS={5*LAMBDA*wnb*LAMBDA} PS={10*LAMBDA+2*wnb*LAMBDA}
++ AD={5*LAMBDA*wnb*LAMBDA} PD={10*LAMBDA+2*wnb*LAMBDA}
+MNC1 y c1 nc1 gnd CMOSN W={wnc1*LAMBDA} L={2*LAMBDA}
++ AS={5*LAMBDA*wnc1*LAMBDA} PS={10*LAMBDA+2*wnc1*LAMBDA}
++ AD={5*LAMBDA*wnc1*LAMBDA} PD={10*LAMBDA+2*wnc1*LAMBDA}
+MNC2 nc1 c2 nc2 gnd CMOSN W={wnc2*LAMBDA} L={2*LAMBDA}
++ AS={5*LAMBDA*wnc2*LAMBDA} PS={10*LAMBDA+2*wnc2*LAMBDA}
++ AD={5*LAMBDA*wnc2*LAMBDA} PD={10*LAMBDA+2*wnc2*LAMBDA}
+MNC3 nc2 c3 gnd gnd CMOSN W={wnc3*LAMBDA} L={2*LAMBDA}
++ AS={5*LAMBDA*wnc3*LAMBDA} PS={10*LAMBDA+2*wnc3*LAMBDA}
++ AD={5*LAMBDA*wnc3*LAMBDA} PD={10*LAMBDA+2*wnc3*LAMBDA}
+.ends aoi3
+.subckt xor2 a b y vdd gnd
+XN a b nab vdd gnd nor2
+XA a b nab y vdd gnd aoi21
+.ends xor2
+.subckt xnor2 a b y vdd gnd
+XN a b nab vdd gnd nand2
+XO a b nab y vdd gnd oai21
+.ends xnor2

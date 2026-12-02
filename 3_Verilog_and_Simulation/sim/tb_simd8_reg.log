@@ -1,0 +1,12 @@
+VCD info: dumpfile tb_simd8_reg.vcd opened for output.
+EDGE 5 ns | captured a=00 b=00 cin=0 mode=0 | outputs s=xx c4=x c8=x | 
+EDGE 15 ns | captured a=ff b=00 cin=0 mode=0 | outputs s=00 c4=0 c8=0 | 8b: FF+00+0
+EDGE 25 ns | captured a=ff b=00 cin=1 mode=0 | outputs s=ff c4=0 c8=0 | 8b: FF+00+1
+EDGE 35 ns | captured a=ff b=00 cin=0 mode=1 | outputs s=00 c4=1 c8=1 | 4b: FF+00+0
+EDGE 45 ns | captured a=ff b=00 cin=1 mode=1 | outputs s=ff c4=0 c8=0 | 4b: FF+00+1 (c4=1,s7:4=F)
+EDGE 55 ns | captured a=3f b=41 cin=0 mode=0 | outputs s=f0 c4=1 c8=0 | 8b: 3F+41=80
+EDGE 65 ns | captured a=3f b=41 cin=0 mode=1 | outputs s=80 c4=1 c8=0 | 4b: 3+4=7, F+1=10
+EDGE 75 ns | captured a=ff b=ff cin=1 mode=0 | outputs s=70 c4=1 c8=0 | 8b: FF+FF+1
+EDGE 85 ns | captured a=00 b=00 cin=0 mode=0 | outputs s=ff c4=1 c8=1 | 0+0
+RESULT tb_simd8_reg: 4106/4106 clocked checks correct, 0 output changes away from a clock edge
+../tb/tb_simd8_reg.v:106: $finish called at 41080000 (1ps)

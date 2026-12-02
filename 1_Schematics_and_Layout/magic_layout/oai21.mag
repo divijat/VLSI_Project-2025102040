@@ -1,0 +1,117 @@
+magic
+tech scmos
+timestamp 1794112895
+<< nwell >>
+rect 0 86 88 128
+<< ntransistor >>
+rect 20 7 22 17
+rect 38 7 40 17
+rect 56 7 58 17
+<< ptransistor >>
+rect 20 92 22 118
+rect 38 92 40 118
+rect 56 105 58 118
+<< ndiffusion >>
+rect 19 7 20 17
+rect 22 7 23 17
+rect 28 7 38 17
+rect 40 7 41 17
+rect 46 7 56 17
+rect 58 7 59 17
+<< pdiffusion >>
+rect 19 92 20 118
+rect 22 92 38 118
+rect 40 105 50 118
+rect 55 105 56 118
+rect 58 105 59 118
+rect 40 92 48 105
+<< ndcontact >>
+rect 12 7 19 17
+rect 23 7 28 17
+rect 41 7 46 17
+rect 59 7 66 17
+<< pdcontact >>
+rect 12 92 19 118
+rect 50 105 55 118
+rect 59 105 66 118
+<< psubstratepcontact >>
+rect 3 7 7 17
+<< nsubstratencontact >>
+rect 3 92 7 118
+<< polysilicon >>
+rect 20 118 22 121
+rect 38 118 40 121
+rect 56 118 58 121
+rect 20 48 22 92
+rect 38 48 40 92
+rect 56 48 58 105
+rect 14 39 22 48
+rect 14 35 15 39
+rect 19 35 22 39
+rect 14 34 22 35
+rect 32 39 40 48
+rect 32 35 33 39
+rect 37 35 40 39
+rect 32 34 40 35
+rect 50 39 58 48
+rect 50 35 51 39
+rect 55 35 58 39
+rect 50 34 58 35
+rect 20 17 22 34
+rect 38 17 40 34
+rect 56 17 58 34
+rect 20 4 22 7
+rect 38 4 40 7
+rect 56 4 58 7
+<< polycontact >>
+rect 15 35 19 39
+rect 33 35 37 39
+rect 51 35 55 39
+<< metal1 >>
+rect 0 124 88 128
+rect 3 118 7 124
+rect 12 118 19 124
+rect 59 118 66 124
+rect 50 56 55 105
+rect 50 51 78 56
+rect 15 39 19 42
+rect 33 39 37 42
+rect 51 39 55 42
+rect 23 28 78 31
+rect 12 17 19 20
+rect 23 17 28 28
+rect 41 17 46 20
+rect 3 4 7 7
+rect 59 4 66 7
+rect 0 0 88 4
+<< m2contact >>
+rect 12 20 19 25
+rect 41 20 46 25
+<< metal2 >>
+rect 19 20 41 25
+<< m123contact >>
+rect 78 51 84 56
+rect 15 42 21 47
+rect 33 42 39 47
+rect 51 42 57 47
+rect 78 20 84 31
+<< metal3 >>
+rect 15 47 21 128
+rect 33 47 39 128
+rect 51 47 57 128
+rect 78 56 84 128
+rect 78 31 84 51
+<< labels >>
+rlabel metal1 8 0 88 4 1 gnd
+port 1 n
+rlabel metal1 8 124 88 128 5 vdd
+port 2 s
+rlabel metal3 15 122 21 128 5 a
+port 3 s
+rlabel metal3 33 122 39 128 5 b
+port 4 s
+rlabel metal3 51 122 57 128 5 c
+port 5 s
+rlabel metal3 78 122 84 128 5 out
+port 6 s
+<< end >>

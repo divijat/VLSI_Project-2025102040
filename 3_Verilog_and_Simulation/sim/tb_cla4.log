@@ -1,0 +1,13 @@
+VCD info: dumpfile tb_cla4.vcd opened for output.
+VEC 0 ns | a=1111 b=0000 cin=0 | s=1111 cout=0 | Q9 c0=0
+VEC 10 ns | a=1111 b=0000 cin=1 | s=0000 cout=1 | Q9 c0 0->1
+VEC 20 ns | a=1111 b=0000 cin=0 | s=1111 cout=0 | Q9 c0 1->0
+VEC 30 ns | a=0001 b=1101 cin=0 | s=1110 cout=0 | worst: before
+VEC 40 ns | a=0011 b=1101 cin=0 | s=0000 cout=1 | worst: a1 rises
+VEC 50 ns | a=1111 b=1111 cin=0 | s=1110 cout=1 | 15+15
+VEC 60 ns | a=1111 b=1111 cin=1 | s=1111 cout=1 | 15+15+1
+VEC 70 ns | a=0000 b=0000 cin=1 | s=0001 cout=0 | 0+0+1
+VEC 80 ns | a=0101 b=1010 cin=1 | s=0000 cout=1 | 5+10+1
+VEC 90 ns | a=1001 b=0110 cin=0 | s=1111 cout=0 | 9+6
+RESULT tb_cla4: sums/cout 512/512 correct; t-carries = p-carries on 512/512
+../tb/tb_cla4.v:66: $finish called at 612000 (1ps)

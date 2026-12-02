@@ -1,0 +1,48 @@
+[*] GTKWave layout for tb_simd8_reg.vcd - Divijat Somani, 2025102040
+[*] open from part3_verilog/:   ./show_wave.sh tb_simd8_reg
+[size] 1700 760
+[signals_width] 330
+[sst_expanded] 0
+[sst_width] 1
+@820
+tb_simd8_reg.title[320:1]
+@820
+tb_simd8_reg.note[256:1]
+@28
+tb_simd8_reg.clk
+@200
+-Inputs (change at the falling edge)
+@22
+tb_simd8_reg.a[7:0]
+@22
+tb_simd8_reg.b[7:0]
+@28
+tb_simd8_reg.cin
+@28
+tb_simd8_reg.simd_mode
+@200
+-After the input flip-flops (rising edge k)
+@22
+tb_simd8_reg.dut.a_q[7:0]
+@22
+tb_simd8_reg.dut.b_q[7:0]
+@28
+tb_simd8_reg.dut.cin_q
+@28
+tb_simd8_reg.dut.simd_mode_q
+@200
+-Adder result, before the output flip-flops
+@22
+tb_simd8_reg.dut.s_d[7:0]
+@28
+tb_simd8_reg.dut.c4_d
+@28
+tb_simd8_reg.dut.c8_d
+@200
+-Registered outputs (rising edge k+1)
+@22
+tb_simd8_reg.s[7:0]
+@28
+tb_simd8_reg.c4
+@28
+tb_simd8_reg.c8

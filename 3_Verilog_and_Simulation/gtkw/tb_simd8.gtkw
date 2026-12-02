@@ -1,0 +1,36 @@
+[*] GTKWave layout for tb_simd8.vcd - Divijat Somani, 2025102040
+[*] open from part3_verilog/:   ./show_wave.sh tb_simd8
+[size] 1700 760
+[signals_width] 330
+[sst_expanded] 0
+[sst_width] 1
+@820
+tb_simd8.title[320:1]
+@820
+tb_simd8.note[320:1]
+@200
+-Control
+@28
+tb_simd8.mode
+@200
+-Inputs
+@22
+tb_simd8.a[7:0]
+@22
+tb_simd8.b[7:0]
+@28
+tb_simd8.cin
+@200
+-Carry between the halves: C4 from CLA0, cin1 = C4 AND NOT mode into CLA1
+@28
+tb_simd8.dut.c4
+@28
+tb_simd8.dut.cin1
+@200
+-Outputs
+@22
+tb_simd8.s[7:0]
+@28
+tb_simd8.c4
+@28
+tb_simd8.c8

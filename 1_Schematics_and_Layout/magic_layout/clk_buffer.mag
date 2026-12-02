@@ -1,0 +1,53 @@
+magic
+tech scmos
+timestamp 1794112831
+<< metal3 >>
+rect 15 106 21 120
+rect 42 106 48 132
+rect 67 106 73 132
+rect 94 106 100 144
+rect 119 106 125 144
+rect 164 106 170 156
+rect 189 106 195 156
+rect 288 106 294 168
+<< m4contact >>
+rect 288 168 294 174
+rect 164 156 170 162
+rect 94 144 100 150
+rect 42 132 48 138
+rect 15 120 21 126
+rect 67 132 73 138
+rect 119 144 125 150
+rect 189 156 195 162
+<< metal4 >>
+rect 170 156 189 162
+rect 100 144 119 150
+rect 48 132 67 138
+use clkbuf1  clkbuf1_0
+timestamp 1794112822
+transform 1 0 0 0 1 0
+box 0 0 52 128
+use clkbuf2  clkbuf2_0
+timestamp 1794112822
+transform 1 0 52 0 1 0
+box 0 0 52 128
+use clkbuf3  clkbuf3_0
+timestamp 1794112822
+transform 1 0 104 0 1 0
+box 0 0 70 128
+use clkbuf4  clkbuf4_0
+timestamp 1794112822
+transform 1 0 174 0 1 0
+box 0 0 124 128
+<< labels >>
+rlabel m4contact 15 120 21 126 5 clk
+port 1 s
+rlabel m4contact 42 132 48 138 5 c1
+port 2 s
+rlabel m4contact 94 144 100 150 5 c2
+port 3 s
+rlabel m4contact 164 156 170 162 5 c3
+port 4 s
+rlabel m4contact 288 168 294 174 5 clk_int
+port 5 s
+<< end >>

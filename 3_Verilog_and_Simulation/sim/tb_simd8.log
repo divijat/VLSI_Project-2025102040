@@ -1,0 +1,19 @@
+VCD info: dumpfile tb_simd8.vcd opened for output.
+VEC 0 ns | mode=0 a=ff b=00 cin=0 | s=ff c4=0 c8=0 cin1=0 | m0 cin=0
+VEC 10 ns | mode=0 a=ff b=00 cin=1 | s=00 c4=1 c8=1 cin1=1 | m0 cin 0>1
+VEC 20 ns | mode=0 a=ff b=00 cin=0 | s=ff c4=0 c8=0 cin1=0 | m0 cin 1>0
+VEC 30 ns | mode=1 a=ff b=00 cin=0 | s=ff c4=0 c8=0 cin1=0 | m1 cin=0
+VEC 40 ns | mode=1 a=ff b=00 cin=1 | s=f0 c4=1 c8=0 cin1=0 | m1 cin 0>1
+VEC 50 ns | mode=1 a=ff b=00 cin=0 | s=ff c4=0 c8=0 cin1=0 | m1 cin 1>0
+VEC 60 ns | mode=0 a=ff b=00 cin=1 | s=00 c4=1 c8=1 cin1=1 | m0 cin=1
+VEC 70 ns | mode=1 a=ff b=00 cin=1 | s=f0 c4=1 c8=0 cin1=0 | mode 0->1
+VEC 80 ns | mode=0 a=ff b=00 cin=1 | s=00 c4=1 c8=1 cin1=1 | mode 1->0
+VEC 90 ns | mode=0 a=0f b=01 cin=0 | s=10 c4=1 c8=0 cin1=1 | m0 0F+01
+VEC 100 ns | mode=1 a=0f b=01 cin=0 | s=00 c4=1 c8=0 cin1=0 | m1 0F+01
+VEC 110 ns | mode=0 a=88 b=88 cin=0 | s=10 c4=1 c8=1 cin1=1 | m0 88+88
+VEC 120 ns | mode=1 a=88 b=88 cin=0 | s=00 c4=1 c8=1 cin1=0 | m1 88+88
+VEC 130 ns | mode=0 a=37 b=25 cin=1 | s=5d c4=0 c8=0 cin1=0 | m0 37+25+1
+VEC 140 ns | mode=1 a=37 b=25 cin=1 | s=5d c4=0 c8=0 cin1=0 | m1 37+25+1
+VEC 150 ns | mode=1 a=a9 b=6b cin=0 | s=04 c4=1 c8=1 cin1=0 | m1 A9+6B
+RESULT tb_simd8: 262144/262144 vectors correct (all outputs, both modes)
+../tb/tb_simd8.v:75: $finish called at 262304000 (1ps)

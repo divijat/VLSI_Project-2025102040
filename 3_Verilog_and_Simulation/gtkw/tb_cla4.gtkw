@@ -1,0 +1,38 @@
+[*] GTKWave layout for tb_cla4.vcd - Divijat Somani, 2025102040
+[*] open from part3_verilog/:   ./show_wave.sh tb_cla4
+[size] 1700 760
+[signals_width] 330
+[sst_expanded] 0
+[sst_width] 1
+@820
+tb_cla4.title[320:1]
+@820
+tb_cla4.note[256:1]
+@200
+-Inputs
+@28
+tb_cla4.a[3:0]
+@28
+tb_cla4.b[3:0]
+@28
+tb_cla4.cin
+@200
+-Inside the CLA: g = a.b, t = a+b (carries), p = a^b (sums)
+@28
+tb_cla4.dut.g[3:0]
+@28
+tb_cla4.dut.t[3:0]
+@28
+tb_cla4.dut.p[3:0]
+@28
+tb_cla4.dut.c1
+@28
+tb_cla4.dut.c2
+@28
+tb_cla4.dut.c3
+@200
+-Outputs
+@28
+tb_cla4.s[3:0]
+@28
+tb_cla4.cout

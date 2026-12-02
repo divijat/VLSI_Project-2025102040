@@ -1,0 +1,40 @@
+[*] GTKWave layout for tb_cla4_reg.vcd - Divijat Somani, 2025102040
+[*] open from part3_verilog/:   ./show_wave.sh tb_cla4_reg
+[size] 1700 760
+[signals_width] 330
+[sst_expanded] 0
+[sst_width] 1
+@820
+tb_cla4_reg.title[320:1]
+@820
+tb_cla4_reg.note[256:1]
+@28
+tb_cla4_reg.clk
+@200
+-Inputs (change at the falling edge)
+@28
+tb_cla4_reg.a[3:0]
+@28
+tb_cla4_reg.b[3:0]
+@28
+tb_cla4_reg.cin
+@200
+-After the input flip-flops (rising edge k)
+@28
+tb_cla4_reg.dut.a_q[3:0]
+@28
+tb_cla4_reg.dut.b_q[3:0]
+@28
+tb_cla4_reg.dut.cin_q
+@200
+-CLA result, before the output flip-flops
+@28
+tb_cla4_reg.dut.s_d[3:0]
+@28
+tb_cla4_reg.dut.cout_d
+@200
+-Registered outputs (rising edge k+1)
+@28
+tb_cla4_reg.s[3:0]
+@28
+tb_cla4_reg.cout

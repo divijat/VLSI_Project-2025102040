@@ -1,0 +1,382 @@
+$date
+	Wed Dec  2 11:02:12 2026
+$end
+$version
+	Icarus Verilog
+$end
+$timescale
+	1ps
+$end
+$scope module tb_cla4_reg $end
+$var wire 4 ! s [3:0] $end
+$var wire 1 " cout $end
+$var reg 4 # a [3:0] $end
+$var reg 4 $ b [3:0] $end
+$var reg 9 % cap_now [8:0] $end
+$var reg 9 & cap_prev [8:0] $end
+$var reg 1 ' cin $end
+$var reg 1 ( clk $end
+$var reg 1 ) directed $end
+$var reg 256 * note [256:1] $end
+$var reg 320 + title [320:1] $end
+$var integer 32 , checks [31:0] $end
+$var integer 32 - edges [31:0] $end
+$var integer 32 . errs [31:0] $end
+$var integer 32 / glitch_errs [31:0] $end
+$var integer 32 0 i [31:0] $end
+$var real 1 1 t_edge $end
+$scope module dut $end
+$var wire 4 2 a [3:0] $end
+$var wire 4 3 b [3:0] $end
+$var wire 1 ' cin $end
+$var wire 1 ( clk $end
+$var wire 4 4 s_d [3:0] $end
+$var wire 1 5 cout_d $end
+$var reg 4 6 a_q [3:0] $end
+$var reg 4 7 b_q [3:0] $end
+$var reg 1 8 cin_q $end
+$var reg 1 " cout $end
+$var reg 4 9 s [3:0] $end
+$scope module core $end
+$var wire 4 : a [3:0] $end
+$var wire 4 ; b [3:0] $end
+$var wire 1 8 cin $end
+$var reg 1 < G10 $end
+$var reg 1 = G32 $end
+$var reg 1 > T10 $end
+$var reg 1 ? T32 $end
+$var reg 1 @ c1 $end
+$var reg 1 A c2 $end
+$var reg 1 B c3 $end
+$var reg 1 5 cout $end
+$var reg 4 C g [3:0] $end
+$var reg 4 D p [3:0] $end
+$var reg 4 E s [3:0] $end
+$var reg 4 F t [3:0] $end
+$upscope $end
+$upscope $end
+$scope task vec $end
+$var reg 4 G ta [3:0] $end
+$var reg 4 H tb [3:0] $end
+$var reg 1 I tc $end
+$var reg 256 J tn [256:1] $end
+$upscope $end
+$upscope $end
+$enddefinitions $end
+$comment Show the parameter values. $end
+$dumpall
+$end
+#0
+$dumpvars
+b1100010011010100101011001100000010101100110000 J
+0I
+b0 H
+b1111 G
+bx F
+bx E
+bx D
+bx C
+xB
+xA
+x@
+x?
+x>
+x=
+x<
+bx ;
+bx :
+bx 9
+x8
+bx 7
+bx 6
+x5
+bx 4
+b0 3
+b0 2
+r0 1
+bx 0
+b0 /
+b0 .
+b0 -
+b0 ,
+b1000100011010010111011001101001011010100110000101110100010100110110111101101101011000010110111001101001001011010011001000110000001100100011010100110001001100000011001000110000001101000011000000101101010100000011001101010001001100010010110101000011010011000100000100110100011100100110010101100111 +
+b0 *
+1)
+0(
+0'
+bx &
+bx %
+b0 $
+b0 #
+x"
+bx !
+$end
+#5000
+b0 4
+b0 E
+05
+0B
+0A
+0@
+0?
+0=
+0>
+0<
+b0 D
+b0 F
+b0 C
+08
+b0 7
+b0 ;
+b0 6
+b0 :
+b1 -
+r5 1
+b0 %
+1(
+#10000
+b1100011001100000010000000110000001011010011111000110001 J
+1I
+b1100010011010100101011001100000010101100110000 *
+b1111 #
+b1111 2
+0(
+#15000
+b1111 4
+b1111 E
+1?
+1>
+b1111 D
+b1111 F
+0"
+b0 !
+b0 9
+b1111 6
+b1111 :
+b10 -
+r15 1
+b1111 %
+b0 &
+1(
+#20000
+b1100011001100000010000000110001001011010011111000110000 J
+0I
+b1100011001100000010000000110000001011010011111000110001 *
+1'
+0(
+#25000
+b0 4
+b0 E
+15
+1B
+1A
+1@
+b1111 !
+b1111 9
+18
+b11 -
+r25 1
+b100001111 %
+b1111 &
+1(
+#26000
+b1 ,
+#30000
+b1100110010101100110101 J
+b101 H
+b11 G
+b1100011001100000010000000110001001011010011111000110000 *
+0'
+0(
+#35000
+b1111 4
+b1111 E
+05
+0B
+0A
+0@
+1"
+b0 !
+b0 9
+08
+b100 -
+r35 1
+b1111 %
+b100001111 &
+1(
+#36000
+b10 ,
+#40000
+b1100110010101100110101 *
+b101 $
+b101 3
+b11 #
+b11 2
+0(
+#45000
+b1000 4
+b1000 E
+1B
+1A
+1@
+0?
+1<
+b110 D
+b111 F
+b1 C
+0"
+b1111 !
+b1111 9
+b101 7
+b101 ;
+b11 6
+b11 :
+b101 -
+r45 1
+b1010011 %
+b1111 &
+1(
+#46000
+b11 ,
+#47000
+b10 #
+b10 2
+b110000100110000001000000111000001110101011011000111001101100101 *
+#49000
+b110001001101010010101100110001001101010010101100110001 J
+1I
+b1111 H
+b1111 G
+b11 #
+b11 2
+#50000
+b1100000010101100110000 J
+0I
+b0 H
+b0 G
+b110001001101010010101100110001001101010010101100110001 *
+1'
+b1111 $
+b1111 3
+b1111 #
+b1111 2
+0(
+#55000
+b1111 4
+b1111 E
+15
+1?
+1=
+b0 D
+b1111 F
+b1111 C
+b1000 !
+b1000 9
+18
+b1111 7
+b1111 ;
+b1111 6
+b1111 :
+b110 -
+r55 1
+b111111111 %
+b1010011 &
+1(
+#56000
+b100 ,
+#60000
+b1101000011011110110110001100100 J
+b1100000010101100110000 *
+0'
+b0 $
+b0 3
+b0 #
+b0 2
+0(
+#65000
+b0 4
+b0 E
+05
+0B
+0A
+0@
+0?
+0=
+0>
+0<
+b0 F
+b0 C
+1"
+b1111 !
+b1111 9
+08
+b0 7
+b0 ;
+b0 6
+b0 :
+b111 -
+r65 1
+b0 %
+b111111111 &
+1(
+#66000
+b101 ,
+#70000
+b1101000011011110110110001100100 *
+0(
+#75000
+0"
+b0 !
+b0 9
+b1000 -
+r75 1
+b0 &
+1(
+#76000
+b110 ,
+#80000
+$dumpoff
+bx J
+xI
+bx H
+bx G
+bx F
+bx E
+bx D
+bx C
+xB
+xA
+x@
+x?
+x>
+x=
+x<
+bx ;
+bx :
+bx 9
+x8
+bx 7
+bx 6
+x5
+bx 4
+bx 3
+bx 2
+rNaN 1
+bx 0
+bx /
+bx .
+bx -
+bx ,
+bx +
+bx *
+x)
+x(
+x'
+bx &
+bx %
+bx $
+bx #
+x"
+bx !
+$end
+0(
