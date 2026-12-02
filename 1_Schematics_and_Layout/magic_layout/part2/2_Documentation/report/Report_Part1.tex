@@ -1,0 +1,1341 @@
+%=======================================================================
+%  VLSI Design - Course Project, report 1 of 2: Part I
+%  Divijat Somani - 2025102040
+%  Split from Full_Report.tex on 2026-12-02. Report_Part2_3.tex holds Parts II and III.
+%  Edit this file directly.
+%  Compiles on Overleaf (pdfLaTeX).  Screenshots go in ./figures/ ;
+%  missing ones show as placeholder boxes.
+%=======================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.0cm]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{siunitx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{tikz}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,
+            citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\sisetup{detect-weight=true, detect-family=true}
+\graphicspath{{figures/}}
+
+% One figure: the picture if the file exists, otherwise a labelled box.
+\newcommand{\figmaybe}[3]{%
+  \begin{figure}[H]\centering
+  \IfFileExists{figures/#1}{\includegraphics[width=#2]{#1}}{%
+    \fbox{\begin{minipage}[c][3.2cm][c]{0.82\linewidth}\centering
+      \texttt{\detokenize{figures/#1}}\\[4pt]\small\itshape
+      screenshot not yet inserted\end{minipage}}}%
+  \caption{#3}
+  \end{figure}}
+
+% One small cell picture inside a shared figure.  The height is capped so
+% the tall, narrow standard cells do not each fill a page.
+\newcommand{\cellpic}[3]{%
+  \begin{subfigure}[b]{#2}\centering
+  \IfFileExists{figures/#1}{%
+    \includegraphics[height=5.6cm,width=\linewidth,keepaspectratio]{#1}}{%
+    \fbox{\parbox[c][5.6cm][c]{0.9\linewidth}{\centering\scriptsize
+      \texttt{\detokenize{#1}}}}}
+  \caption{#3}
+  \end{subfigure}}
+
+\captionsetup[subfigure]{font=footnotesize}
+\lstset{basicstyle=\ttfamily\scriptsize, columns=fullflexible,
+        keepspaces=true, breaklines=true, frame=single,
+        rulecolor=\color{gray!50}}
+
+\newcommand{\lam}{\ensuremath{\lambda}}
+
+% Red note for something still to be confirmed. Remove every \confirm{} before submission.
+\newcommand{\confirm}[1]{\textcolor{red}{\textbf{[#1]}}}
+
+% Two pictures side by side (stick diagrams).  #1 file, #2 sub-caption, #3 label
+\newcommand{\halfpic}[3]{%
+  \begin{subfigure}[t]{0.48\linewidth}\centering
+  \IfFileExists{figures/#1}{\includegraphics[width=\linewidth]{#1}}{%
+    \fbox{\parbox[c][6cm][c]{0.9\linewidth}{\centering\scriptsize\texttt{\detokenize{#1}}}}}
+  \caption{#2}\label{#3}
+  \end{subfigure}}
+
+% Four pictures in a 2x2 grid (stick diagrams).  #1 file, #2 sub-caption, #3 label
+\newcommand{\quadpic}[3]{%
+  \begin{subfigure}[t]{0.40\linewidth}\centering
+  \IfFileExists{figures/#1}{\includegraphics[width=\linewidth]{#1}}{%
+    \fbox{\parbox[c][5cm][c]{0.9\linewidth}{\centering\scriptsize\texttt{\detokenize{#1}}}}}
+  \caption{#2}\label{#3}
+  \end{subfigure}}
+
+% A picture inside a figure: the image if the file exists, otherwise a labelled box.
+\newcommand{\imgmaybe}[2]{%
+  \IfFileExists{figures/#2}{\includegraphics[width=#1]{#2}}{%
+    \fbox{\parbox[c][4cm][c]{0.9\linewidth}{\centering\scriptsize\texttt{\detokenize{#2}}}}}}
+
+% An optional figure: shown only if the file exists, otherwise left out.
+\newcommand{\figopt}[3]{%
+  \IfFileExists{figures/#1}{\begin{figure}[H]\centering
+  \includegraphics[width=#2]{#1}\caption{#3}\end{figure}}{}}
+
+\title{\vspace{-1.5cm}\textbf{VLSI Design --- Course Project}\\[4pt]\large Volume 1: Part I}
+\author{Divijat Somani \\ \texttt{2025102040} \\[4pt] \small Project files: \url{https://github.com/divijat/VLSI_Project-2025102040}}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent In this project I design, simulate and lay out a 4-bit
+carry-lookahead adder (CLA) with registered inputs and outputs, built with
+TSPC flip-flops in a \SI{180}{\nano\metre} CMOS process at \SI{1.8}{\volt}
+(Part I). I picked most sizing
+choices from simulation results in Magic and ngspice.
+
+The registered 4-bit adder has \textbf{322 transistors} (332 in the layout,
+because the clock buffer is folded; the total width is the same). Its layout
+measures $548 \times \SI{28}{\micro\metre}$. On the
+extracted layout it passes \textbf{512/512} exhaustive core vectors and
+\textbf{42/42} clocked full-circuit vectors, and it works up to a measured
+\textbf{\SI{994}{\mega\hertz}}. Adding up the delays measured on the worst
+transition gives \SI{983}{\mega\hertz} (Section~\ref{sec:consistency}).
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\part{A 4-bit CLA with registered inputs and outputs}
+
+\section{Specification and overall structure}
+%=======================================================================
+
+\subsection{What is being built}
+
+The circuit adds $A[3{:}0]$ and $B[3{:}0]$ with carry-in $C_0$ and gives
+$S[3{:}0]$ and $C_4$. Every input and every output goes through a flip-flop,
+so the structure is
+
+\begin{center}
+9 input flip-flops $\rightarrow$ CLA core $\rightarrow$ 5 output flip-flops
+\end{center}
+
+all on one clock, through an on-chip clock buffer. Because of the flip-flops,
+the clock period has to cover the clock-to-Q of an input flop, the worst path
+through the core, and the setup time of an output flop.
+
+The brief supplies the \SI{180}{\nano\metre} models and the
+technology file. All simulations use ngspice and all layouts
+use Magic.
+
+\subsection{Assumptions}
+\begin{itemize}[leftmargin=*,noitemsep]
+\item Every sum output and $C_{out}$ drives one $20\lambda/10\lambda$ load
+      inverter (the carry load was confirmed by the instructor).
+\item In the registered circuit the core outputs drive only the flip-flop $D$
+      inputs, and the load inverters sit on the flip-flop outputs, as in
+      Fig.~1(i) of the brief.
+\end{itemize}
+
+\subsection{Global technology choices}
+\label{sec:model}
+Every transistor has $L = 2\lambda = \SI{0.18}{\micro\metre}$ and a width that
+is a whole multiple of $\lambda = \SI{0.09}{\micro\metre}$, at
+$V_{DD} = \SI{1.8}{\volt}$. The PMOS/NMOS width ratio is $W_p/W_n = 2.6$
+(measured, \S\ref{sec:taskA}), and every standard cell is $128\lambda$ tall
+(\S\ref{sec:floorplan}). The supplied model card declares
+\texttt{VERSION = 3.2}, with which ngspice could give a transistor the
+parameters of a differently sized one, so results depended on the order of the
+netlist lines. Changing only the version line to \texttt{3.2.4} removes this; no
+model parameter was changed. All reported results use the corrected card; the
+earlier sizing studies were re-checked with it and no size changed.
+
+\subsection{Design proposal}
+
+\begin{itemize}[leftmargin=*,noitemsep]
+\item $V_{DD} = \SI{1.8}{\volt}$, $L = 2\lambda$ for every transistor, every width a whole
+      multiple of $\lambda$.
+\item Logic style: static CMOS for every adder gate; TSPC dynamic flip-flops on all
+      inputs and outputs.
+\item Carry style: look-ahead with 2-bit group terms, no series stack deeper than three,
+      and $c_0$ entering only at the last gate of each carry.
+\item Main goal: the smallest \emph{post-layout} worst-case delay, measured over every
+      single-input transition. Area and power are reported as trade-offs.
+\end{itemize}
+
+Table~\ref{tab:choices} collects the choices that shaped the core, what I compared each
+one against, and what decided it. The sections that follow give the details.
+
+\begin{table}[H]
+\centering
+\caption{How I chose the core's structure.}
+\label{tab:choices}
+\small
+\begin{tabular}{p{2.6cm}p{3.6cm}p{3.6cm}p{4.6cm}}
+\toprule
+Choice & Taken & Alternative & Decided by \\
+\midrule
+Carry signal & $t = a + b$ (one NOR2, 4\,T) & $p = a \oplus b$ (10\,T) & logic: the two agree wherever it matters (\S\ref{sec:tvsp}) \\
+Stack depth & at most 3 in series, 2-bit group terms & one gate per carry (5 in series for $c_4$) & series resistance and internal-node capacitance \\
+Polarity & alternate levels, 3 inverters & an inverter after every gate & fewer stages on the carry path \\
+$c_3$ / $c_4$ & a separate \texttt{aoi3} each & share an AOI21 (saves 6\,T) & sharing makes $c_3$ wait for $c_2$ \\
+\texttt{aoi3} sizing & graded 45/30/16, 10/15/20 & uniform 39 / 15 & simulation (\S\ref{sec:aoi3}) \\
+$W_p/W_n$ & 2.6 (equal rise/fall) & 3.5 ($V_M = V_{DD}/2$), 2.0 (lowest average) & measurement (\S\ref{sec:taskA}) \\
+Flip-flop sizing & per device & scale the whole cell & tripling every width gave only 4.7\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=======================================================================
+\section{Q1 --- The adder structure}
+%=======================================================================
+
+\subsection{Why carry-lookahead}
+
+In a ripple-carry adder the carry has to pass through every bit in turn, so
+the delay grows with the word length. Carry-lookahead avoids this by working
+out, for each bit, whether it \emph{generates} a carry by itself and whether
+it \emph{propagates} an incoming carry. All the carries can then be computed
+in parallel from the inputs.
+
+With
+\begin{align}
+g_i &= a_i \cdot b_i, \\
+p_i &= a_i \oplus b_i,
+\end{align}
+each carry is $c_{i+1} = g_i + p_i c_i$, which expands to, for example,
+\begin{align}
+c_3 &= g_2 + p_2 g_1 + p_2 p_1 g_0 + p_2 p_1 p_0 c_0, \\
+c_4 &= g_3 + p_3 g_2 + p_3 p_2 g_1 + p_3 p_2 p_1 g_0 + p_3 p_2 p_1 p_0 c_0 .
+\end{align}
+
+\subsection{\texorpdfstring{$t = a + b$ versus $p = a \oplus b$}{t = a + b versus p = a XOR b} for the carries}
+\label{sec:tvsp}
+
+The carries can also be written with
+\begin{equation}
+t_i = a_i + b_i
+\end{equation}
+in place of $p_i = a_i \oplus b_i$, and they come out the same. The two only
+differ when $a_i = b_i = 1$, and in that case $g_i = 1$ already forces the
+carry out of bit $i$ to 1. So the $p_i c_{i-1}$ (or $t_i c_{i-1}$) term
+does not matter at the one input where $t$ and $p$ disagree.
+
+\begin{table}[H]
+\centering
+\caption{$t$ and $p$ only differ where $g$ already decides the carry.}
+\begin{tabular}{ccccccc}
+\toprule
+$a$ & $b$ & $g=ab$ & $p=a\oplus b$ & $t=a+b$ & $g + p\,c$ & $g + t\,c$ \\
+\midrule
+0 & 0 & 0 & 0 & 0 & $0$ & $0$ \\
+0 & 1 & 0 & 1 & 1 & $c$ & $c$ \\
+1 & 0 & 0 & 1 & 1 & $c$ & $c$ \\
+1 & 1 & 1 & 0 & 1 & $1$ & $1$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The last two columns agree in every row, so the difference is only cost:
+
+\begin{itemize}[leftmargin=*]
+\item $t = a+b$ is a single NOR2 (which gives the active-low $\bar{t}$), so
+      \textbf{4 transistors}.
+\item $p = a \oplus b$ needs a full XOR, which is \textbf{10 transistors}
+      here (a NOR2 plus an AOI21).
+\end{itemize}
+
+So the carries use $t$ and the sums use $p$. The sum cannot use $t$, because
+$s_i = p_i \oplus c_{i-1}$ needs $p_i = 0$ when $a_i = b_i = 1$, and $t_i$ is
+1 there. The XOR cannot be avoided on the sum path, but it stays off the
+carry path, which is the one that matters for delay.
+
+\subsection{Grouping and stack depth}
+
+I kept every series stack to at most three transistors, because each extra
+device in a stack adds resistance and internal-node capacitance and slows the
+gate down. A single gate for $c_4$ would need a five-high stack ($p_3p_2p_1p_0c_0$), so the carries use 2-bit
+group terms:
+\begin{align}
+G_{10} &= g_1 + t_1 g_0, & T_{10} &= t_1 t_0, \\
+G_{32} &= g_3 + t_3 g_2, & T_{32} &= t_3 t_2.
+\end{align}
+Then $c_2 = G_{10} + T_{10}c_0$ and
+$c_4 = G_{32} + T_{32}G_{10} + T_{32}T_{10}c_0$, and the deepest stack is
+three.
+
+\subsection{Alternating polarity}
+
+Static CMOS gates invert. Instead of adding an inverter after every stage,
+which costs delay and area each time, the core alternates polarity: one level
+gives active-low signals, the next gives active-high, and the final XNORs
+absorb the active-low carries. The whole core needs only \textbf{three}
+inverters. Each one was checked by hand against the expected logic and then
+by exhaustive simulation (\S\ref{sec:coreverify}).
+
+Figure~\ref{fig:arch} puts the pieces together. The front end makes the
+active-low $\bar g_i$ and $\bar t_i$, the group terms turn them into active-high
+$G$ and $T$, and the carry gates give $c_1$ and the active-low $\bar c_2$,
+$\bar c_3$, $\bar c_4$. The XNOR sum cells take the active-low carries
+directly. The gate-by-gate version of this figure is in
+Section~\ref{sec:gatelevel}.
+
+\figmaybe{blk_arch.png}{0.95\linewidth}{Block architecture of the CLA core.
+$c_0$ (red) skips the front end and the group terms and enters only at the
+last gate of each carry.\label{fig:arch}}
+
+%=======================================================================
+\section{Q2 --- Topology and sizing of every block}
+%=======================================================================
+
+\subsection{Technology characterisation}
+\label{sec:taskA}
+
+Before sizing any gate, I ran an inverter sweep so that the $W_p/W_n$ ratio
+is measured and not assumed.
+
+\begin{table}[H]
+\centering
+\caption{Inverter characterisation (simulated).}
+\begin{tabular}{lll}
+\toprule
+Quantity & Value & How obtained \\
+\midrule
+Equal rise/fall ratio $W_p/W_n$ & 2.58, used as \textbf{2.6} & crossover of $t_{pLH}$ and $t_{pHL}$ \\
+Switching threshold $V_M$       & \SI{0.868}{\volt} & DC transfer curve at the chosen ratio \\
+Standard load $C_{load}$        & \SI{7.58}{\femto\farad} & $20\lambda/10\lambda$ inverter input \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\figmaybe{wave_taskA.png}{0.72\linewidth}{Inverter DC transfer curve at
+$W_p/W_n = 2.6$, giving $V_M = \SI{0.868}{\volt}$.}
+
+Two choices here:
+
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Sized for equal delay, not for $V_M = V_{DD}/2$.} $V_M$ does not
+      reach \SI{0.9}{\volt} until the ratio is about 3.5, which costs a lot of
+      PMOS area for symmetry I do not need. Between ratios 2.0 and 3.4,
+      $V_M$ only moves from \SI{0.838}{\volt} to \SI{0.899}{\volt}.
+\item \textbf{I accepted a 3.8\% worse \emph{average} delay.} Average delay
+      is lowest near a ratio of 2.0, but the adder has long chains of both
+      polarities, and skewed cells would disturb the setup/hold budget at the
+      flip-flops. Equal rise/fall was the better overall choice.
+\end{enumerate}
+
+\subsection{The TSPC flip-flop}
+\label{sec:dff}
+
+The flip-flop is the TSPC structure of Fig.~9.42 in Kang and Leblebici, traced device by
+device from the figure, since several published ``TSPC'' figures differ in the
+stage-3 stack order. It has \textbf{11 transistors} including the output
+stage and is non-inverting, so \textbf{no extra output inverter is needed}.
+This was confirmed by hand trace and by simulation ($q = d$, 8/8 clocked
+captures correct).
+
+\begin{table}[H]
+\centering
+\caption{Final flip-flop sizing. Total $167\lambda$, clock pin load $54\lambda$.}
+\begin{tabular}{llr}
+\toprule
+Device & Role & Width (\lam) \\
+\midrule
+MN1          & stage 1 pull-down (data) & 5 \\
+MP1A, MP1B   & stage 1 precharge        & 16, 16 \\
+MP2          & stage 2 precharge        & 8 \\
+MN2A, MN2B   & stage 2 pull-down        & 20, 20 \\
+MP3          & stage 3 pull-up          & 26 \\
+MN3A, MN3B   & stage 3 pull-down        & 10, 10 \\
+MP4 / MN4    & output stage             & 26 / 10 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The sizing came from simulation, and three results were not what I first
+expected:
+
+\begin{itemize}[leftmargin=*]
+\item \textbf{Scaling the whole cell does not help.} The cell loads itself:
+      tripling every width only improved delay by 4.7\%, and the rise/fall gap
+      stayed at 67--69\,ps at every scale. So individual devices were sized
+      instead.
+\item \textbf{Only MN2A/MN2B and MP3 were widened.} A per-stage breakdown
+      showed the whole 67\,ps rise/fall gap is in the $x_2 \rightarrow x_3$
+      stage, which only the $d=0$ path uses.
+\item \textbf{MP1A/MP1B and MP2 were made smaller} (26$\rightarrow$16\lam\ and
+      13$\rightarrow$7\lam). They only need to settle during the clock-low
+      half, which leaves a full half cycle of slack. Shrinking MP2 made the
+      cell slightly faster, because its drain sits on the $x_2$ node. MP2 was
+      then set to 8\lam\ instead of 7\lam, to meet the minimum PMOS width in
+      the course slides, at a cost of 0.7\,ps.
+\end{itemize}
+
+I did not shrink MP2 to 5\lam, even though that was 1.4\,ps faster, because
+it cut the flip-flop's own maximum clock by 40\%: a weaker precharge cannot
+refill $x_2$ in time.
+
+\begin{table}[H]
+\centering
+\caption{Flip-flop timing (simulated). Both columns use the same bench:
+         clock and data through two unit inverters, $q$ driving three unit
+         gates. Setup is the data-to-clock offset at which $t_{cq}$ has grown
+         by 10\%. Hold is the shortest time the data must stay stable after the
+         clock edge for the worst (falling, $d$: $1 \rightarrow 0$) capture
+         to still be correct, found in 1\,ps steps.}
+\begin{tabular}{lrr}
+\toprule
+Quantity & Pre-layout & Post-layout \\
+\midrule
+$t_{cq}$ rise & \SI{115.9}{\pico\second} & \SI{139.4}{\pico\second} \\
+$t_{cq}$ fall & \SI{136.5}{\pico\second} & \SI{159.6}{\pico\second} \\
+Setup time    & \SI{92.3}{\pico\second}  & \SI{120.3}{\pico\second} \\
+Hold time     & \SI{37}{\pico\second}    & \SI{38}{\pico\second} \\
+Clock range, flip-flop alone (original card) & \SI{1}{\kilo\hertz}--\SI{4.0}{\giga\hertz} & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The upper limit is for one flip-flop on its own; in the full circuit the
+adder path limits the clock to about \SI{1}{\giga\hertz} (\SI{994}{\mega\hertz}
+after layout, Q10). The 1\,kHz lower limit was simulated. The dynamic node $x_3$ floats during
+the clock-low half and droops by \SI{429}{\milli\volt} over \SI{0.5}{\milli\second},
+but $q$ is still correct on all 8 edges. This depends on a leakage of about
+\SI{8.6}{\pico\ampere} at \SI{27}{\celsius}, so at higher temperatures the
+lowest working clock would be higher.
+
+Figure~\ref{fig:window} draws the post-layout window to scale. $D$ has to be
+stable from \SI{120.3}{\pico\second} before the clock edge to
+\SI{38}{\pico\second} after it, and $Q$ moves 139--\SI{160}{\pico\second} after
+the edge. The window is longer before the edge than after it, which is why
+the setup time, not the hold time, costs clock period.
+
+\figmaybe{blk_window.png}{0.85\linewidth}{Flip-flop timing window after layout,
+to scale, with the measured $t_{su}$, $t_{hold}$ and $t_{cq}$.\label{fig:window}}
+
+\figmaybe{wave_dff.png}{0.82\linewidth}{TSPC flip-flop: $q$ follows $d$ on the
+rising clock edge. $t_{cq}$ is marked on one edge.}
+
+\figmaybe{dff_tspc.png}{0.6\linewidth}{Magic layout of the 11-transistor TSPC
+flip-flop ($167\lambda$ total device width).}
+
+\subsection{The gate library}
+\label{sec:gatelib}
+
+All core gates are static CMOS, sized with logical effort and then checked in
+simulation.
+
+\begin{table}[H]
+\centering
+\caption{Gate library, schematic widths in \lam.}
+\begin{tabular}{llll}
+\toprule
+Cell & Function & NMOS widths & PMOS widths \\
+\midrule
+\texttt{invu}  & unit inverter          & 5                   & 13 \\
+\texttt{invc}  & carry-path inverter    & 10                  & 26 \\
+\texttt{nand2} & $\overline{ab}$        & 10, 10              & 13, 13 \\
+\texttt{nor2}  & $\overline{a+b}$       & 5, 5                & 26, 26 \\
+\texttt{aoi21} & $\overline{ab+c}$      & 10, 10, 5           & 26, 26, 26 \\
+\texttt{oai21} & $\overline{(a+b)c}$    & 10, 10, 10          & 26, 26, 13 \\
+\texttt{aoi3}  & 3-term AOI (carry)     & 8, 10, 10, 10, 15, 20 & 45, 30, 30, 16, 16, 16 \\
+\texttt{xor2}  & $a \oplus b$           & \multicolumn{2}{l}{\texttt{nor2} + \texttt{aoi21}} \\
+\texttt{xnor2} & $\overline{a \oplus b}$& \multicolumn{2}{l}{\texttt{nand2} + \texttt{oai21}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Optimising \texttt{aoi3}}
+\label{sec:aoi3}
+
+\texttt{aoi3} is on the critical carry path, so it was the one gate I
+optimised in detail, using the techniques from Rabaey ch.~6.
+
+I used progressive transistor sizing. Instead of a uniform PMOS width of
+39\lam\ and NMOS width of 15\lam, the widths are graded, with the widest
+device nearest the supply rail: PMOS 45/30/16, NMOS 10/15/20. The device next
+to the rail has to charge or discharge the internal node capacitance of all
+the devices above it, so it should be the widest. The device nearest the
+output sees the least internal capacitance and can be narrow.
+
+\begin{table}[H]
+\centering
+\caption{Effect on the core (simulated, original model card).}
+\begin{tabular}{lrr}
+\toprule
+ & Before & After \\
+\midrule
+Core $t_{pd,max}$ (144-transition sample) & \SI{784.6}{\pico\second} & \textbf{\SI{623.1}{\pico\second}} \\
+Power--delay product & --- & $-27\%$ \\
+Core total width & --- & $2510\lambda$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The 623.1\,ps here comes from the early sample used to compare the two
+sizings. The final worst-case delay from the full sweep is in
+Section~\ref{sec:sweep}.
+
+\subsection{A shortcut I did not use}
+
+$c_3$ and $c_4$ could share an AOI21$(t_2, c_2, g_2)$ term, which saves 6
+transistors. I did not do this, because it makes $c_3$ wait for $c_2$, which
+brings back the serial carry dependence that lookahead is meant to remove.
+It saves area but costs the architecture.
+
+%=======================================================================
+\section{Q3, Q4 --- The CLA core and its verification}
+%=======================================================================
+
+\subsection{Composition}
+
+\begin{table}[H]
+\centering
+\caption{Core composition: 32 gate instances, 160 transistors.}
+\begin{tabular}{lll}
+\toprule
+Stage & Gates & Produces \\
+\midrule
+generate/transmit & 4$\times$\texttt{nand2}, 4$\times$\texttt{nor2} & $\bar{g}_i$, $\bar{t}_i$ \\
+propagate (sum)   & 4$\times$\texttt{aoi21}                         & $p_i$ \\
+group terms       & 2$\times$\texttt{oai21}, 2$\times$\texttt{nor2} & $G_{10},T_{10},G_{32},T_{32}$ \\
+carries           & \texttt{oai21}, \texttt{aoi21}, 2$\times$\texttt{aoi3} & $c_1, \bar{c}_2, \bar{c}_3, \bar{c}_4$ \\
+polarity fixes    & 3$\times$\texttt{invu}                          & $\bar{c}_0$, $g_2$, $t_2$ \\
+sum               & 2$\times$(\texttt{nor2}+\texttt{aoi21}), 2$\times$(\texttt{nand2}+\texttt{oai21}) & $s_0 \ldots s_3$ \\
+output            & \texttt{invc}                                   & $c_4$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Gate-level diagrams}
+\label{sec:gatelevel}
+
+Figures~\ref{fig:gpg}--\ref{fig:gcore} show the core gate by gate. They are
+generated from the gate list in \texttt{cla4\_core.sp}, so every gate and every
+net is there, with the instance name under each gate. Complex gates are drawn
+in their textbook form inside a dashed outline: AOI21 as an AND2 into a NOR2,
+OAI21 as an OR2 into a NAND2, \texttt{aoi3} as an AND2 and an AND3 into a NOR3,
+and the \texttt{xor2}/\texttt{xnor2} cells as their two gates. Gates are placed
+in columns by logic level. Each wire has its own colour, every gate input is
+labelled with the signal it receives, and a dot marks a connection; wires that
+cross without a dot are not connected. Table~\ref{tab:gates} lists what every
+gate computes.
+
+\begin{table}[H]
+\centering
+\caption{Every gate of the core and what it computes ($i = 0 \ldots 3$).}
+\label{tab:gates}
+\small
+\begin{tabular}{lllp{6.2cm}}
+\toprule
+Instance & Cell & Inputs & Output \\
+\midrule
+\texttt{Xgn}$i$ & NAND2 & $a_i, b_i$ & $\bar g_i = \overline{a_i b_i}$ \\
+\texttt{Xtn}$i$ & NOR2 & $a_i, b_i$ & $\bar t_i = \overline{a_i + b_i}$ \\
+\texttt{Xp}$i$ & AOI21 & $a_i, b_i; \bar t_i$ & $p_i = \overline{a_i b_i + \bar t_i} = a_i \oplus b_i$ \\
+\texttt{Xg10} & OAI21 & $\bar t_1, \bar g_0; \bar g_1$ & $G_{10} = \overline{(\bar t_1 + \bar g_0)\,\bar g_1} = g_1 + t_1 g_0$ \\
+\texttt{Xt10} & NOR2 & $\bar t_1, \bar t_0$ & $T_{10} = t_1 t_0$ \\
+\texttt{Xg32}, \texttt{Xt32} & OAI21, NOR2 & bits 3 and 2 & $G_{32} = g_3 + t_3 g_2$, $T_{32} = t_3 t_2$ \\
+\texttt{Xg2i}, \texttt{Xt2i} & INV & $\bar g_2$, $\bar t_2$ & $g_2$, $t_2$ \\
+\texttt{Xc0n} & INV & $c_0$ & $\bar c_0$ \\
+\texttt{Xc1} & OAI21 & $\bar t_0, \bar c_0; \bar g_0$ & $c_1 = g_0 + t_0 c_0$ \\
+\texttt{Xc2n} & AOI21 & $T_{10}, c_0; G_{10}$ & $\bar c_2 = \overline{G_{10} + T_{10} c_0}$ \\
+\texttt{Xc3n} & \texttt{aoi3} & $g_2;\ t_2, G_{10};\ t_2, T_{10}, c_0$ & $\bar c_3 = \overline{g_2 + t_2 G_{10} + t_2 T_{10} c_0}$ \\
+\texttt{Xc4n} & \texttt{aoi3} & $G_{32};\ T_{32}, G_{10};\ T_{32}, T_{10}, c_0$ & $\bar c_4 = \overline{G_{32} + T_{32} G_{10} + T_{32} T_{10} c_0}$ \\
+\texttt{Xcout} & INV (\texttt{invc}) & $\bar c_4$ & $c_4$ \\
+\texttt{Xs0}, \texttt{Xs1} & \texttt{xor2} & $p_0, c_0$; $p_1, c_1$ & $s_0 = p_0 \oplus c_0$, $s_1 = p_1 \oplus c_1$ \\
+\texttt{Xs2}, \texttt{Xs3} & \texttt{xnor2} & $p_2, \bar c_2$; $p_3, \bar c_3$ & $s_2 = \overline{p_2 \oplus \bar c_2} = p_2 \oplus c_2$, and $s_3$ the same \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\figmaybe{gate_pg.png}{0.85\linewidth}{Gate-level diagram: front end, bit 0.
+NAND2 and NOR2 give $\bar g_0$ and $\bar t_0$ for the carry block; the AOI21
+reuses $\bar t_0$ to make $p_0$ for the sum. Bits 1 to 3 are the
+same.\label{fig:gpg}}
+
+\figmaybe{gate_carry.png}{\linewidth}{Gate-level diagram: group terms and
+carries. The first column makes $G$, $T$, $g_2$, $t_2$ and $\bar c_0$; the
+second column makes the carries. $c_0$ (blue) reaches every carry gate
+directly.\label{fig:gcarry}}
+
+\figmaybe{gate_sum.png}{0.8\linewidth}{Gate-level diagram: the two kinds of sum
+cell. $s_1$ is built like $s_0$ (with $c_1$), and $s_3$ like $s_2$ (with
+$\bar c_3$).\label{fig:gsum}}
+
+Figure~\ref{fig:gcore} is the whole core on one page: all 32 gates and every
+net between them. The critical path found in Section~\ref{sec:sweep} runs from
+$a_1$ through \texttt{Xtn1}, \texttt{Xg10}, \texttt{Xc3n} and \texttt{Xs3} to
+$s_3$: $a_1$ rising makes $t_1$, then $G_{10}$ and $c_3$ rise, and $s_3$ falls.
+
+\begin{figure}[p]
+\centering
+\IfFileExists{figures/gate_core.png}{%
+  \makebox[\linewidth][c]{\includegraphics[width=1.12\linewidth]{gate_core.png}}}{%
+  \fbox{\begin{minipage}[c][3.2cm][c]{0.82\linewidth}\centering
+    \texttt{figures/gate\_core.png}\\[4pt]\small\itshape screenshot not yet inserted\end{minipage}}}
+\caption{Gate-level diagram of the whole CLA core (32 gates, 160 transistors),
+in columns by logic level: front end, group terms and $p_i$, carries and the
+first two sums, then $s_2$, $s_3$ and $C_4$.}
+\label{fig:gcore}
+\end{figure}
+
+\subsection{Functional verification}
+\label{sec:coreverify}
+
+The core has nine inputs, so there are only $2^9 = 512$ input states and I
+can test all of them, on both the schematic and the extracted layout.
+
+\begin{table}[H]
+\centering
+\caption{Exhaustive functional check of the core.}
+\begin{tabular}{lrr}
+\toprule
+ & Pre-layout & Post-layout \\
+\midrule
+Vectors correct & 512/512 & \textbf{512/512} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\figmaybe{wave_core_sum.png}{0.65\linewidth}{CLA core, eight input vectors
+(3\,ns each). \texttt{expected} is $A+B+C_0$ worked out from the input
+voltages, and \texttt{sum} is read back from $S[3{:}0]$ and $C_4$. The two
+match after the short delay at each change. The narrow spikes are moments
+where the output bits switch at slightly different times.}
+
+\subsection{Worst-case delay}
+\label{sec:sweep}
+
+The worst-case delay of the core cannot be found just by looking at the
+circuit. The carry-in path is actually \emph{shorter} than the $a$/$b$ path:
+$c_0$ goes straight into the AOI21/AOI3 carry gates, while $a$ and $b$ first
+have to go through the generate/transmit gates. So the obvious guess of
+$c_0$ to $c_4$ is not the worst case. The brief's example vector ($A=1111$,
+$B=0000$, $C_0$ toggling) gives \SI{411.4}{\pico\second} pre-layout, while the
+search below finds \SI{673.2}{\pico\second}. Both are reported in
+Section~\ref{sec:q9}.
+
+\paragraph{Why 4{,}608 transitions.}
+A propagation delay is measured when one input changes and I watch an output
+respond. So the complete set is every base state with every one of the 9
+inputs toggled:
+\begin{equation}
+512 \text{ base states} \times 9 \text{ inputs} = 4{,}608 \text{ transitions.}
+\end{equation}
+
+\paragraph{Measurement rules.}
+
+\begin{table}[H]
+\centering
+\caption{Delay measurement rules used in the sweep.}
+\begin{tabular}{p{6.3cm}p{8.3cm}}
+\toprule
+Rule & What it avoids \\
+\midrule
+Delay measured from the 50\% point of the \textbf{core-side} input node, not the stimulus source & measuring from the source adds the input buffer's delay to every number \\
+\texttt{CROSS=1} instead of \texttt{RISE=}/\texttt{FALL=} & does not assume whether a gate inverts; that assumption once gave 1902\,ps for an \texttt{xor2} instead of 90\,ps \\
+Any delay above 2000\,ps is rejected and counted & a bad match cannot quietly inflate $t_{pd,max}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+An output that glitches through 50\% before its final transition would make a
+first-crossing measurement too short. So every quoted worst case (the six
+slowest transitions pre- and post-layout, the per-output table and the Q9 vector) was
+also measured to the \emph{last} 50\% crossing, counting only outputs whose
+final value changes. The two agree on every output, and no output glitched
+through 50\%, so the numbers below are the same either way.
+
+\paragraph{Results.}
+Both sweeps gave \textbf{8{,}224 measurements}, and none were rejected as
+implausible.
+
+\begin{table}[H]
+\centering
+\caption{Worst-case core delay. The slowest transitions of each sweep were
+re-measured with every input held steady for \SI{4}{\nano\second} first; these
+settled values are the ones quoted.}
+\begin{tabular}{lrl}
+\toprule
+ & $t_{pd,max}$ & Worst transition \\
+\midrule
+Pre-layout  & \textbf{\SI{673.2}{\pico\second}} & $a{=}3, b{=}13, c_0{=}1$; $a_1 \rightarrow s_3$ rise \\
+Post-layout & \textbf{\SI{757.1}{\pico\second}} & $a{=}5, b{=}9, c_0{=}0$; $a_1 \rightarrow s_3$ fall \\
+\midrule
+Layout penalty & $+12.5\%$ & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The worst path always ends at $s_3$ and almost always starts at $a_1$ or $b_1$:
+the slowest twenty post-layout transitions in the sweep all have that form, and
+so do 13 of the slowest fifteen before layout (the other two start at $b_0$). This
+fits the argument in \S\ref{sec:tvsp}. The critical path is not a carry-in
+path at all. It is a bit-1 input going through the generate/transmit stage,
+the group terms, the carry chain, and finally the bit-3 sum XNOR.
+
+During sizing, a 144-transition sample gave \SI{623.1}{\pico\second}
+pre-layout. On the same (original) model card the full set gave
+\SI{680.5}{\pico\second}, so the sample was \textbf{9.2\% too low}. Only
+full-set values are used from here on.
+
+\begin{table}[H]
+\centering
+\caption{Slowest transition per output from the post-layout sweep,
+         re-measured on the settled bench (\si{\pico\second}).}
+\begin{tabular}{lrr}
+\toprule
+Output & $t_{pLH}$ & $t_{pHL}$ \\
+\midrule
+$s_0$  & 555.1 & 502.8 \\
+$s_1$  & 557.3 & 502.5 \\
+$s_2$  & 662.0 & 698.3 \\
+$s_3$  & 749.5 & \textbf{757.1} \\
+$c_4$  & 609.5 & 627.7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=======================================================================
+\section{Q6 --- The full registered circuit}
+%=======================================================================
+
+The full circuit is 14 flip-flops (9 input, 5 output) around the core, plus a
+four-stage clock buffer, for \textbf{322 transistors} (Figure~\ref{fig:fullblk}).
+
+\figmaybe{blk_full.png}{0.95\linewidth}{The full registered circuit. Every input
+and every output goes through a TSPC flip-flop, and one buffered clock reaches
+all 14 of them.\label{fig:fullblk}}
+
+\subsection{Clock buffer}
+\label{sec:clkbuf}
+
+The clock net is heavy: 14 flip-flops at $54\lambda$ of clock pin each is
+$756\lambda$ of load. A single unit inverter cannot drive that: an early,
+weaker buffer let the clock rise time grow from 83 to 334\,ps. The final buffer is a four-stage tapered chain:
+
+\begin{center}
+$5/13 \rightarrow 13/33 \rightarrow 30/78 \rightarrow 75/195$ \quad
+($W_n/W_p$ in \lam)
+\end{center}
+
+\begin{table}[H]
+\centering
+\caption{Clock buffer (simulated).}
+\begin{tabular}{lrr}
+\toprule
+ & Pre-layout & Post-layout \\
+\midrule
+Delay            & \SI{264.8}{\pico\second} & \SI{289.7}{\pico\second} \\
+Rise time into $756\lambda$ & \SI{128.3}{\pico\second} & \SI{126.8}{\pico\second} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Functional check and maximum clock}
+
+\begin{table}[H]
+\centering
+\caption{Full registered circuit (simulated).}
+\begin{tabular}{lrr}
+\toprule
+ & Pre-layout & Post-layout \\
+\midrule
+Clocked vectors correct at \SI{500}{\mega\hertz} & 32/32 & \textbf{32/32} \\
+Clocked vectors correct at $f_{max}$ & 42/42 & \textbf{42/42} \\
+Maximum working clock   & \SI{1203}{\mega\hertz} & \textbf{\SI{994}{\mega\hertz}} \\
+Minimum period          & \SI{831.2}{\pico\second} & \SI{1006.2}{\pico\second} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The maximum clock comes from bisection on the clock period: at each trial
+period, all 42 vectors must read out correctly. They are 32 general vectors
+plus five pairs of back-to-back vectors, each making one of the slowest
+single-bit transitions: the pre- and post-layout worst cases of
+Section~\ref{sec:sweep}, and three from an earlier sweep, kept so that the set
+only gets harder. The circuit therefore has to compute the worst path within
+one cycle. Both columns use the same stimulus and vectors, so they only differ
+by the layout.
+
+Without those pairs (the 32 general vectors only), the same bisection gives
+\SI{1285}{\mega\hertz} pre-layout and \SI{1053}{\mega\hertz} post-layout. A
+test that misses the worst path overstates the clock, here by 6.8\% and 5.9\%.
+
+\figmaybe{clk_buffer.png}{0.75\linewidth}{Magic layout of the four-stage clock
+buffer. Stages 3 and 4 are folded into 2 and 5 fingers.}
+
+\figmaybe{wave_full_sum.png}{0.65\linewidth}{Full registered circuit at
+\SI{500}{\mega\hertz}: the input value $A+B+C_0$, the registered output, and
+the clock (drawn below zero). Each input is captured on one clock edge and the
+sum appears at $Q$ one edge later. The values before about \SI{4.5}{\nano\second}
+are the flip-flops' power-up state.}
+
+%=======================================================================
+\section{Q7 --- Floor plan}
+\label{sec:floorplan}
+%=======================================================================
+
+All cells share one height of $128\lambda$, with the VDD rail along the top
+edge and the GND rail along the bottom, so cells placed side by side join
+their rails automatically.
+
+The complete circuit is a single row of 90 cells
+(Figure~\ref{fig:full}). From left to right: the four clock-buffer stages,
+the nine input flip-flops (four stage cells each), the 30 core cells, and the
+five output flip-flops. Above the row is a routing channel of horizontal
+metal4 tracks, and metal3 risers drop from each track to the pins on that net.
+A net's track runs only from its leftmost to its rightmost pin, so nets that do
+not overlap can share a track, with at least $6\lambda$ between their ends.
+The tracks are assigned with the left-edge algorithm: the nets are taken in
+order of their left end, and each goes on the first track that is free at
+that point. The 100 nets fit on 15 tracks. The whole layout is
+$6090\lambda \times 310\lambda$ ($548.1 \times \SI{27.9}{\micro\metre}$,
+\SI{0.0153}{\milli\metre\squared}); the core on its own is
+$2124\lambda \times 298\lambda$ ($191.2 \times \SI{26.8}{\micro\metre}$).
+
+\begin{table}[H]
+\centering
+\caption{Pitches of the regular structures in the built layout.}
+\begin{tabular}{llp{7.4cm}}
+\toprule
+Pitch & Value & What sets it \\
+\midrule
+Vertical, cell row & $128\lambda$ (\SI{11.52}{\micro\metre}) & rail to rail; the tallest cell content (\texttt{aoi3c}: $20\lambda$ NMOS, $45\lambda$ PMOS), the n-well surround and the middle pin/routing channel \\
+Vertical, routing tracks & $12\lambda$ (\SI{1.08}{\micro\metre}) & $6\lambda$ metal4 track plus $6\lambda$ gap \\
+Horizontal, gate to gate & $18\lambda$ (\SI{1.62}{\micro\metre}) & $2\lambda$ gate plus $16\lambda$ between gates for the source/drain contact and the input pin's poly contact \\
+Horizontal, gate to gate in \texttt{aoi3c}, \texttt{xnor2c} & $8\lambda$ (\SI{0.72}{\micro\metre}) & $2\lambda$ gate plus $6\lambda$ of contacted diffusion ($1 + 4 + 1$); the input pins sit at two heights so that their poly pads fit at this pitch \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The first plan used a smaller cell height ($72\lambda$) and stacked rows of bit
+slices. That height left no room for the well surround and routing, so it was
+raised to $128\lambda$ once real cells were laid out, and the cells were placed
+in one row with the routing channel above, which was simpler to route.
+
+\paragraph{Metal layers.}
+\begin{itemize}[leftmargin=*,noitemsep]
+\item \textbf{metal1}: contacts, supply rails, pins
+\item \textbf{metal2}: internal nodes that cross the pin row
+\item \textbf{metal3}: pin escapes to the top edge of the cell, and the risers
+      to the routing tracks
+\item \textbf{metal4}: the horizontal routing tracks above the row
+\end{itemize}
+The pin row sits between the two routing bands inside each cell, so output
+straps never cross it.
+
+%=======================================================================
+\section{Q5 --- Layout of each block}
+%=======================================================================
+
+Every cell is laid out in Magic on the same template: $128\lambda$ high, VDD
+rail on top, GND rail at the bottom, and the pins on a row in the middle. The
+truth table of every cell was checked on its extracted netlist, and all of
+them work.
+
+\texttt{aoi3c} and \texttt{xnor2c} are the layouts of the schematic
+\texttt{aoi3} and \texttt{xnor2}, with the same transistors and widths, drawn
+at an $8\lambda$ gate pitch. In \texttt{xnor2c} the \texttt{nand2} and the
+\texttt{oai21} share one diffusion strip, with the gates in the order $a$, $b$,
+$n$, $b$, $a$. So $a$ and $b$ are each one pin, and the internal node $n$
+never leaves the cell. The PMOS network of \texttt{aoi3c} has no Euler path, so
+its diffusion is broken once. In the core, each \texttt{xor2} is placed as its
+two parts (\texttt{nor2} and \texttt{aoi21}) side by side.
+
+\begin{table}[H]
+\centering
+\caption{Gate delays, schematic vs extracted layout (\si{\pico\second}). Same
+         bench for both: the toggled input comes through a unit inverter, the
+         other inputs are held so the gate switches, and the output drives one
+         unit inverter. The pre-layout values of \texttt{aoi3c} and
+         \texttt{xnor2c} are those of the schematic \texttt{aoi3} and
+         \texttt{xnor2}.}
+\begin{tabular}{lrrrrr}
+\toprule
+ & \multicolumn{2}{c}{Pre-layout} & \multicolumn{2}{c}{Post-layout} & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Gate & $t_{pHL}$ & $t_{pLH}$ & $t_{pHL}$ & $t_{pLH}$ & Change \\
+\midrule
+\texttt{inv}    & 38.0 & 36.5 & 42.1  & 40.6  & $+11.0\%$ \\
+\texttt{nand2}  & 44.3 & 49.6 & 54.8  & 68.4  & $+31.2\%$ \\
+\texttt{nor2}   & 82.5 & 67.5 & 90.1  & 74.2  & $+9.5\%$ \\
+\texttt{aoi21}  & 82.5 & 79.9 & 96.4  & 94.2  & $+17.4\%$ \\
+\texttt{oai21}  & 84.3 & 81.7 & 93.6  & 91.5  & $+11.6\%$ \\
+\texttt{aoi3c}  & 67.2 & 78.8 & 73.4  & 87.3  & $+10.1\%$ \\
+\texttt{xor2}   & 89.5 & 90.2 & 105.2 & 106.3 & $+17.7\%$ \\
+\texttt{xnor2c} & 88.6 & 86.0 & 88.3  & 84.8  & $-0.9\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Layout makes most gates 10--31\% slower, with \texttt{nand2} changing the
+most. The two $8\lambda$-pitch cells change the least: \texttt{aoi3c} by
+$+10.1\%$ and \texttt{xnor2c} by $-0.9\%$. Neighbouring transistors in them
+share their diffusion, so the drawn diffusion area is smaller than the
+schematic's $A = 5\lambda \cdot W$ rule assumes: \SI{8.66}{\micro\metre\squared}
+against \SI{11.42}{\micro\metre\squared} in \texttt{xnor2c}, and
+\SI{13.71}{\micro\metre\squared} against \SI{18.31}{\micro\metre\squared} in
+\texttt{aoi3c}. The flip-flop and the clock buffer are compared in
+Sections~\ref{sec:dff} and~\ref{sec:clkbuf}.
+
+\begin{figure}[htbp]
+\centering
+\cellpic{inv.png}{0.17\linewidth}{\texttt{inv}}\hfill
+\cellpic{nand2.png}{0.17\linewidth}{\texttt{nand2}}\hfill
+\cellpic{nor2.png}{0.17\linewidth}{\texttt{nor2}}\hfill
+\cellpic{aoi21.png}{0.2\linewidth}{\texttt{aoi21}}\hfill
+\cellpic{oai21.png}{0.2\linewidth}{\texttt{oai21}}
+
+\medskip
+\cellpic{aoi3c.png}{0.31\linewidth}{\texttt{aoi3c}}\hfill
+\cellpic{xor2.png}{0.31\linewidth}{\texttt{xor2}}\hfill
+\cellpic{xnor2c.png}{0.31\linewidth}{\texttt{xnor2c}}
+\caption{Magic layouts of the gate cells. All cells share the same height, so
+they line up when placed in a row. \texttt{aoi3c} uses the graded widths from
+\S\ref{sec:aoi3}.}
+\end{figure}
+
+\subsection{Euler paths and stick diagrams}
+\label{sec:stick}
+
+Before drawing a cell I fixed the order of its transistors along the two
+diffusion rows. Each cell has one PMOS row and one NMOS row, crossed by
+vertical poly gates. Two neighbouring transistors in a row can share a
+diffusion region, with no gap and no extra contact, only if they connect to
+the same net there. A row without breaks is therefore an Euler path through
+the network's graph: the nodes are the diffusion nets, and each edge is one
+transistor, named by its gate input. If the PMOS and NMOS rows use the same
+gate order, one straight poly line serves both transistors on that input.
+
+Table~\ref{tab:gateorder} gives the order each layout uses. I read it back
+from Magic's extraction of each cell, so it is the order in the real layout.
+
+\begin{table}[H]
+\centering
+\caption{Gate order along the diffusion rows, read from the extracted layouts.
+         ``$|$'' is a diffusion break.}
+\label{tab:gateorder}
+\small
+\begin{tabular}{llllc}
+\toprule
+Cell & PMOS row & NMOS row & Breaks P/N & Same order \\
+\midrule
+\texttt{invu}   & in & in & 0/0 & yes \\
+\texttt{nand2}  & $a \rightarrow b$ & $a \rightarrow b$ & 0/0 & yes \\
+\texttt{nor2}   & $a \rightarrow b$ & $a \rightarrow b$ & 0/0 & yes \\
+\texttt{aoi21}  & $a \rightarrow b \rightarrow c$ & $a \rightarrow b \rightarrow c$ & 0/0 & yes \\
+\texttt{oai21}  & $a \rightarrow b \rightarrow c$ & $a \rightarrow b \rightarrow c$ & 0/0 & yes \\
+\texttt{aoi3c}  & $a, b_1, b_2 \,|\, c_1, c_2, c_3$ & $a, b_1, b_2 \,|\, c_1, c_2, c_3$ & 1/1 & yes \\
+\texttt{xnor2c} & $a, b, n, b, a$ & $a, b, n, b, a$ & 0/0 & yes \\
+\texttt{dff\_tspc} & $d, clk \,|\, clk \,|\, x_2 \,|\, x_3$ & $d \,|\, x_1, clk \,|\, clk, x_2 \,|\, x_3$ & 3/3 & no \\
+\texttt{clk\_buffer} & $clk \,|\, c_1 \,|\, c_2{\times}2 \,|\, c_3{\times}5$ & the same & 3/3 & yes \\
+\texttt{nor2g30} (Part II) & $a \rightarrow b$ & $a \rightarrow b$ & 0/0 & yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Every simple gate gets one unbroken row with a common order. Three cells
+needed more thought.
+\begin{itemize}[leftmargin=*]
+\item \textbf{\texttt{aoi3c}.} Its pull-up is a chain of three parallel groups:
+      $a$, then $b_1 \parallel b_2$, then $c_1 \parallel c_2 \parallel c_3$
+      (Figure~\ref{fig:euler3}). Four of its nodes have an odd number of
+      transistors on them (VDD 1, $i_1$ 3, $i_2$ 5, out 3). A graph with more
+      than two odd nodes has no Euler path, so at least one break is needed;
+      I put it between $b_2$ and $c_1$. The pull-down on its own does have an
+      Euler path, but I broke it at the same place, so both rows keep the order
+      $a, b_1, b_2 \,|\, c_1, c_2, c_3$ and each input stays one straight poly
+      line.
+\item \textbf{\texttt{xnor2c}.} The \texttt{nand2} and the \texttt{oai21}
+      share their inputs. With the order $a, b, n, b, a$ the five transistors
+      of each row form one path (VDD $\to$ $n$ $\to$ VDD $\to$ out $\to$ $i_2$
+      $\to$ VDD in the pull-up, Figure~\ref{fig:eulerx}). So the two gates fit
+      in one strip with no break, and $n$, the \texttt{nand2}'s output, drives
+      the middle poly line inside the cell.
+\item \textbf{The flip-flop and the clock buffer} are built from one cell per
+      stage, so each stage is its own diffusion region. The four TSPC stages
+      have different inputs in their two rows, so the orders differ. Stages 3
+      and 4 of the buffer are \emph{folded}: their wide transistors are drawn
+      as 2 and 5 parallel fingers on one shared strip. That is why the layout
+      has 332 devices against the schematic's 322.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.78\linewidth}\centering
+\IfFileExists{figures/euler_aoi3c.png}{\includegraphics[width=\linewidth]{euler_aoi3c.png}}{%
+  \fbox{\parbox[c][5cm][c]{0.9\linewidth}{\centering\scriptsize\texttt{euler\_aoi3c.png}}}}
+\caption{\texttt{aoi3c}: dashed edges come after the break.}\label{fig:euler3}
+\end{subfigure}
+
+\vspace{4pt}
+\begin{subfigure}{0.78\linewidth}\centering
+\IfFileExists{figures/euler_xnor2c.png}{\includegraphics[width=\linewidth]{euler_xnor2c.png}}{%
+  \fbox{\parbox[c][5cm][c]{0.9\linewidth}{\centering\scriptsize\texttt{euler\_xnor2c.png}}}}
+\caption{\texttt{xnor2c}: one unbroken path in each row.}\label{fig:eulerx}
+\end{subfigure}
+\caption{Euler graphs of the two combined cells. Nodes are diffusion nets;
+edges are transistors, labelled with their gate input and their position
+along the row.}
+\label{fig:euler}
+\end{figure}
+
+The stick diagrams in Figures~\ref{fig:stick1}--\ref{fig:stickclk} are
+generated from my Magic layout files. Every rectangle is reduced to its centre
+line: diffusion as one stick per region, poly and each metal in its own
+colour, contacts as crosses and vias as squares, with the n-well dashed. Sizes
+are dropped, but the order and every connection are kept, so each stick
+diagram is the actual layout and not a separate sketch. Wherever a red poly
+line crosses a diffusion stick there is a transistor. The input pins are the
+metal3 lines at the top edge of each cell.
+
+\begin{figure}[H]
+\centering
+\quadpic{stick_invu.png}{inverter (\texttt{invu})}{fig:stick_invu}\hspace{0.04\linewidth}
+\quadpic{stick_nand2.png}{\texttt{nand2}}{fig:stick_nand2}
+
+\vspace{4pt}
+\quadpic{stick_nor2.png}{\texttt{nor2}}{fig:stick_nor2}\hspace{0.04\linewidth}
+\quadpic{stick_aoi21.png}{\texttt{aoi21}}{fig:stick_aoi21}
+\caption{Stick diagrams generated from the Magic layouts (1 of 4).}
+\label{fig:stick1}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\quadpic{stick_oai21.png}{\texttt{oai21}}{fig:stick_oai21}\hspace{0.04\linewidth}
+\quadpic{stick_aoi3c.png}{\texttt{aoi3c}: one break between $b_2$ and $c_1$}{fig:stick_aoi3c}
+
+\vspace{4pt}
+\quadpic{stick_xnor2c.png}{\texttt{xnor2c}: gate order $a, b, n, b, a$}{fig:stick_xnor2c}\hspace{0.04\linewidth}
+\quadpic{stick_nor2g30.png}{\texttt{nor2g30}, Part II's gating cell}{fig:stick_nor2g}
+\caption{Stick diagrams (2 of 4).}
+\end{figure}
+
+\figmaybe{stick_dff_tspc.png}{0.95\linewidth}{Stick diagram of the TSPC
+flip-flop: four stage cells side by side, joined on metal4 above the row
+(3 of 4).}
+
+\figmaybe{stick_clk_buffer.png}{0.95\linewidth}{Stick diagram of the clock
+buffer: stages 3 and 4 are folded into 2 and 5 fingers that share one
+diffusion strip (4 of 4).\label{fig:stickclk}}
+
+\subsection{Floating nodes in the extracted netlist}
+
+The first extractions showed the n-well as a floating node, because the cells
+had no well taps, so the PMOS bodies were not tied to VDD. I added nsc/psc taps
+to every cell; the PMOS body then extracts as \texttt{vdd} and nothing in the
+netlist needs editing. Magic also marks the junction capacitance of internal
+nodes as \texttt{**FLOATING}; those capacitors are real and stay, and only the
+text marker, which ngspice cannot read, is removed.
+
+%=======================================================================
+\section{Q8 --- Full-circuit layout and extraction}
+%=======================================================================
+
+\texttt{cla4\_full\_lay\_ts} holds the whole registered adder: 90 cell
+instances and 100 routed nets on 15 tracks. It measures
+$6090\lambda \times 310\lambda$ ($548.1 \times \SI{27.9}{\micro\metre}$);
+the floor plan is in Section~\ref{sec:floorplan}.
+
+\figmaybe{cla4_core_ts.png}{0.95\linewidth}{Magic layout of the CLA core
+(30 instances, 160 transistors).}
+
+\figmaybe{cla4_full_ts.png}{0.95\linewidth}{Magic layout of the complete
+registered adder (90 instances, 100 nets on 15 tracks, 332 extracted
+devices).\label{fig:full}}
+
+\figopt{cla4_full_ts_zoom.png}{0.95\linewidth}{A zoomed part of the full layout:
+cells in the row, with the metal3 risers going up to the metal4 routing
+tracks.}
+
+The extracted full circuit has 332 devices against the schematic's 322,
+because the clock buffer's wide transistors are drawn as parallel fingers.
+
+%-- Layout revision: self-contained, nothing else refers to it; delete this
+%-- whole subsection (down to the Q9 heading) if it is not wanted.
+\subsection{Layout revision}
+
+The layout above is the second version. The first, with the same schematic
+and floor plan, gave every net its own metal4 track (102 tracks) and drew
+\texttt{aoi3} and \texttt{xnor2} at the $18\lambda$ gate pitch of the other
+cells. It measured $6434 \times 1338\lambda$ (\SI{69730}{\micro\metre\squared}).
+Sharing tracks (15 are enough) and redrawing those two cells at $8\lambda$
+(\texttt{aoi3c}, \texttt{xnor2c}) made the layout 4.6 times smaller
+(\SI{15290}{\micro\metre\squared}) and cut the core's layout penalty from
+$+21.1\%$ to $+12.5\%$.
+
+%=======================================================================
+\section{Q9 --- Critical-path delay, schematic versus post-layout}
+\label{sec:q9}
+%=======================================================================
+
+\begin{table}[H]
+\centering
+\caption{Pre- versus post-layout comparison (all simulated).}
+\begin{tabular}{lrrr}
+\toprule
+Quantity & Pre-layout & Post-layout & Change \\
+\midrule
+Core exhaustive vectors      & 512/512 & 512/512 & --- \\
+Full circuit clocked vectors at $f_{max}$ & 42/42   & 42/42   & --- \\
+Core $t_{pd,max}$ (full sweep, settled) & \SI{673.2}{\pico\second} & \SI{757.1}{\pico\second} & $+12.5\%$ \\
+Maximum working clock        & \SI{1203}{\mega\hertz} & \SI{994}{\mega\hertz} & $-17.4\%$ \\
+Flip-flop $t_{cq}$ (rise/fall) & 115.9 / \SI{136.5}{\pico\second} & 139.4 / \SI{159.6}{\pico\second} & $+20.3\%$ / $+16.9\%$ \\
+Flip-flop setup / hold       & 92.3 / \SI{37}{\pico\second} & 120.3 / \SI{38}{\pico\second} & $+30.3\%$ / $+2.7\%$ \\
+Clock buffer delay           & \SI{264.8}{\pico\second} & \SI{289.7}{\pico\second} & $+9.4\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The maximum clock drops by 17.4\% and the core delay rises by 12.5\%. The
+minimum period grows by \SI{175.0}{\pico\second}, of which the core's delay
+accounts for \SI{83.8}{\pico\second}. The rest comes from the flip-flops, whose
+clock-to-Q and setup grow by 17--30\%.
+
+To see where the core's extra delay comes from, I also built the core from
+the extracted cells but joined them with ideal, zero-length wires. This keeps
+everything inside each cell from the layout, but leaves out the wiring between
+cells. All three versions were measured on the same settled bench, taking the
+worst of the 12 slowest post-layout transitions.
+
+\begin{table}[H]
+\centering
+\caption{Where the core's layout delay comes from (simulated).}
+\begin{tabular}{lrrr}
+\toprule
+Core version & $t_{pd,max}$ & Added & Share of penalty \\
+\midrule
+Schematic                                  & \SI{673.2}{\pico\second} & ---                      & ---   \\
+Extracted cells, zero-length wires between & \SI{734.5}{\pico\second} & \SI{61.2}{\pico\second}  & 73\%  \\
+Full extracted layout                      & \SI{757.1}{\pico\second} & \SI{22.6}{\pico\second}  & 27\%  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+So about three quarters of the penalty is inside the cells, and a quarter is
+the wiring between them. The schematic already includes the transistors'
+diffusion capacitance, so this is real layout cost. It comes from the cell
+template of the $18\lambda$-pitch cells: each input pin is brought up to the
+top edge of the cell, which adds about \SI{0.85}{\femto\farad} on each input of
+\texttt{nand2}, and the $16\lambda$ between gates makes some diffusion regions
+about $1.6\times$ larger than in the schematic. Shorter wiring could recover at
+most the \SI{22.6}{\pico\second} between the cells.
+
+\subsection{Consistency check}
+\label{sec:consistency}
+
+Adding the worst value of each part gives the cycle time
+\begin{equation}
+T_{min} = t_{cq} + t_{pd,max} + t_{setup}
+        = 159.6 + 757.1 + 120.3 = \SI{1037.0}{\pico\second}
+        \;\Rightarrow\; \SI{964}{\mega\hertz}.
+\label{eq:tmin}
+\end{equation}
+
+The measured maximum clock is \SI{994}{\mega\hertz}, 3\% faster, because the
+three worst values do not occur together. Using the $t_{cq}$ and setup of the
+directions that the worst core transition actually uses (input $q$ rising,
+$s_3$ falling) gives
+$139.4 + 757.1 + 120.3 = \SI{1016.8}{\pico\second}$, or \SI{983}{\mega\hertz},
+within 1.1\% of the measurement. So the block delays add up to what the full
+circuit does.
+
+\figmaybe{wave_crit.png}{0.65\linewidth}{Critical-path transition post-layout,
+with markers at the 50\% points of the input and the output.}
+
+\subsection{The brief's example vector}
+
+The brief's Q9 asks for the critical path with $A=1111$, $B=0000$ and $C_0$
+toggling, checking $t_{pLH}$ and $t_{pHL}$ on $S_0 \ldots S_3$ and $C_4$.
+
+\begin{table}[H]
+\centering
+\caption{Brief's Q9 vector, $A=1111$, $B=0000$, $C_0$ toggling. Delays in
+         \si{\pico\second}, on the settled bench.}
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{2}{c}{Pre-layout} & \multicolumn{2}{c}{Post-layout} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Output & $C_0\,0{\rightarrow}1$ & $C_0\,1{\rightarrow}0$ & $C_0\,0{\rightarrow}1$ & $C_0\,1{\rightarrow}0$ \\
+\midrule
+$s_0$ & 121.8 & 134.3 & 140.5 & 154.9 \\
+$s_1$ & 280.8 & 298.1 & 345.4 & 364.5 \\
+$s_2$ & 316.1 & 299.1 & 356.3 & 337.2 \\
+$s_3$ & 297.9 & \textbf{411.4} & 298.8 & \textbf{422.9} \\
+$c_4$ & 158.4 & 299.9 & 157.5 & 302.0 \\
+\midrule
+worst & \multicolumn{2}{c}{\textbf{411.4}} & \multicolumn{2}{c}{\textbf{422.9}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As explained in \S\ref{sec:sweep}, this vector uses the short $c_0$ path. It
+gives a delay that is $1.64\times$ too low pre-layout (411.4 vs
+\SI{673.2}{\pico\second}) and $1.79\times$ too low post-layout (422.9 vs
+\SI{757.1}{\pico\second}). I report both, since the example vector is what
+the brief asks for, and the searched maximum is what limits the clock.
+
+%=======================================================================
+\section{Q10 --- Maximum frequency}
+%=======================================================================
+
+The brief defines
+\begin{equation}
+f_{max} = \frac{1}{t_{pd,max} + t_{setup} + t_{hold}}
+\label{eq:fmax}
+\end{equation}
+using post-layout values.
+
+\begin{table}[H]
+\centering
+\caption{$f_{max}$ by three definitions, post-layout.}
+\begin{tabular}{lrrl}
+\toprule
+Definition & Period & $f_{max}$ & Basis \\
+\midrule
+Brief, Eq.~\eqref{eq:fmax}: $t_{pd,max}+t_{setup}+t_{hold}$
+  & \SI{915.4}{\pico\second} & \SI{1092}{\mega\hertz}
+  & $757.1 + 120.3 + 38$ \\
+Physical cycle: $t_{cq}+t_{pd,max}+t_{setup}$, worst of each
+  & \SI{1037.0}{\pico\second} & \SI{964}{\mega\hertz}
+  & $159.6 + 757.1 + 120.3$ \\
+Physical cycle on the worst transition
+  & \SI{1016.8}{\pico\second} & \SI{983}{\mega\hertz}
+  & $139.4 + 757.1 + 120.3$ \\
+Measured directly (42 vectors)
+  & \SI{1006.2}{\pico\second} & \textbf{\SI{994}{\mega\hertz}}
+  & bisection on correct output \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The brief's formula leaves out clock-to-Q but includes hold. In a real cycle,
+the time that gets used is $t_{cq} + t_{pd,max} + t_{setup}$. Hold is a limit
+on the \emph{minimum} delay of a path and does not add to the cycle time. So
+I report both: the brief's formula, as asked, and the physical cycle time.
+
+The brief's formula gives the highest number (\SI{1092}{\mega\hertz}) because
+it leaves out 140--\SI{160}{\pico\second} of clock-to-Q, which is a real part
+of every cycle. The circuit does not work at that clock: the clock sweep
+already gets two of the 42 vectors wrong at \SI{997}{\mega\hertz}
+($T = \SI{1003.1}{\pico\second}$). Q10 asks for the frequency at which the
+circuit operates reliably, so my answer is the measured
+\textbf{\SI{994}{\mega\hertz}}, which matches the physical cycle time on the
+worst transition (\SI{983}{\mega\hertz}) to within 1.1\%.
+
+%=======================================================================
+\section{Q11 --- Power and power--delay product}
+%=======================================================================
+
+Average power is
+\begin{equation}
+P_{avg} = \frac{V_{DD}}{T}\int_0^T i_{VDD}(t)\,\mathrm{d}t
+\end{equation}
+over a stimulus of at least ten clock cycles, so that Part~II (ten cycles at
+$f_{max}$) can reuse the same input activity.
+
+\begin{table}[H]
+\centering
+\caption{Core alone, pre-layout, at \SI{500}{\mega\hertz}. The PDP uses the
+         core's pre-layout $t_{pd,max}$ of \SI{673.2}{\pico\second}.}
+\begin{tabular}{lr}
+\toprule
+Quantity & Value \\
+\midrule
+Average power     & \SI{283.5}{\micro\watt} \\
+Energy per cycle  & \SI{567}{\femto\joule} \\
+PDP               & \SI{190.8}{\femto\joule} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The table above is the core on its own. For Q11 I measured the full
+post-layout circuit (core, 14 flip-flops and the clock buffer) at the
+$f_{max}$ found in Q10, \SI{994}{\mega\hertz}. The stimulus is 12 vectors, a
+new one every cycle, and $P_{avg}$ is integrated over 10 full cycles after the
+first clock edge. Only the circuit's own supply is counted, not the input
+buffers or the output load. The outputs were correct on all 12 cycles. The PDP
+is $P_{avg} \times t_{pd,max}$, with $t_{pd,max} = \SI{757.1}{\pico\second}$.
+
+I also give the power at the \SI{1092}{\mega\hertz} from the brief's formula.
+The circuit does not work reliably at that clock (Q10). These 12 vectors still
+come out correct there, because they do not include the worst transition, so
+the power value is meaningful, but \SI{994}{\mega\hertz} is my answer.
+
+\begin{table}[H]
+\centering
+\caption{Full circuit power, post-layout (simulated).}
+\begin{tabular}{lrrr}
+\toprule
+Clock & $P_{avg}$ & Energy per cycle & PDP \\
+\midrule
+\SI{994}{\mega\hertz} ($f_{max}$, Q10) & \textbf{\SI{3572.1}{\micro\watt}} & \SI{3594.2}{\femto\joule} & \textbf{\SI{2704.4}{\femto\joule}} \\
+\SI{1092}{\mega\hertz} (brief's formula) & \SI{3935.9}{\micro\watt} & \SI{3602.9}{\femto\joule} & \SI{2979.8}{\femto\joule} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The energy per cycle hardly depends on the clock. A separate run at
+\SI{964}{\mega\hertz} drew the same charge over the 10 cycles to within 0.08\%
+($1.99521$ vs $1.99678 \times 10^{-11}$\,C), because at both clocks every node
+settles within the cycle and the same transitions happen. The power therefore
+just scales with the clock frequency. At \SI{1092}{\mega\hertz} the energy per
+cycle is slightly higher (\SI{3602.9}{\femto\joule}). At \SI{994}{\mega\hertz} the pre-layout full
+circuit uses \SI{2880.4}{\micro\watt} on the same stimulus, so layout adds
+24\%. The core alone used \SI{567}{\femto\joule} per cycle (table above, a
+different stimulus), so most of the full circuit's energy goes to the
+flip-flops and the clock buffer, which switch on every cycle.
+
+\figmaybe{wave_power.png}{0.65\linewidth}{Supply current of the full
+post-layout circuit over 12 clock cycles at \SI{994}{\mega\hertz}.}
+
+%=======================================================================
+\section{Problems I met and how I fixed them}
+%=======================================================================
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{p{4.2cm}p{5.4cm}p{5.4cm}}
+\toprule
+Problem & What it did & Fix \\
+\midrule
+Delays measured with \texttt{RISE=}/\texttt{FALL=} & assumed a polarity; one \texttt{xor2} read 1902\,ps instead of 90\,ps & \texttt{CROSS=1}, with each value printed in brackets \\
+An early clock buffer was too weak & the clock rise time grew from 83 to 334\,ps & a four-stage tapered buffer (\S\ref{sec:clkbuf}) \\
+Two metal1 straps in \texttt{oai21} shared a routing column & Magic merged two nets without any warning & caught by the extraction checks; the diffusion regions were widened from 6 to $16\lambda$ so the straps sit apart \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=======================================================================
+
+\begin{thebibliography}{9}
+\bibitem{brief} A.~Srivastava, \emph{VLSI Design: Course Project}, IIIT
+  Hyderabad, Monsoon 2026 (project brief, with the \SI{180}{\nano\metre}
+  device models and the Magic technology file).
+\bibitem{rabaey} J.~M.~Rabaey, A.~Chandrakasan and B.~Nikoli\'c,
+  \emph{Digital Integrated Circuits: A Design Perspective}, 2nd~ed.,
+  Prentice Hall, 2003.
+\bibitem{kang} S.-M.~Kang and Y.~Leblebici, \emph{CMOS Digital Integrated
+  Circuits: Analysis and Design}, 3rd~ed., McGraw-Hill, 2003.
+\bibitem{slides} A.~Srivastava, \emph{VLSI Design}, lecture slides, IIIT
+  Hyderabad, Monsoon 2026.
+\bibitem{hp} J.~L.~Hennessy and D.~A.~Patterson, \emph{Computer Architecture:
+  A Quantitative Approach}, Morgan Kaufmann.
+\bibitem{mosis} MOSIS, \emph{MOSIS Scalable CMOS (SCMOS) Design Rules}
+  (the \texttt{SCN6M\_DEEP} rule set).
+\bibitem{ngspice} H.~Vogt et al., \emph{Ngspice User's Manual}, ngspice
+  project.
+\bibitem{magic} J.~Ousterhout et al., \emph{Magic VLSI Layout Tool},
+  R.~T.~Edwards (maintainer), opencircuitdesign.com.
+\end{thebibliography}
+
+\end{document}

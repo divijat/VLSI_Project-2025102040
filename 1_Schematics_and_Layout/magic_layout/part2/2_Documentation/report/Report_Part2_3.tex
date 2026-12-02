@@ -1,0 +1,1078 @@
+%=======================================================================
+%  VLSI Design - Course Project, report 2 of 2: Parts II and III
+%  Divijat Somani - 2025102040
+%  Split from Full_Report.tex on 2026-12-02. Report_Part1.tex holds Part I.
+%  Edit this file directly.
+%  Compiles on Overleaf (pdfLaTeX).  Screenshots go in ./figures/ ;
+%  missing ones show as placeholder boxes.
+%=======================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.0cm]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{siunitx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{tikz}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,
+            citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\sisetup{detect-weight=true, detect-family=true}
+\graphicspath{{figures/}}
+
+% One figure: the picture if the file exists, otherwise a labelled box.
+\newcommand{\figmaybe}[3]{%
+  \begin{figure}[H]\centering
+  \IfFileExists{figures/#1}{\includegraphics[width=#2]{#1}}{%
+    \fbox{\begin{minipage}[c][3.2cm][c]{0.82\linewidth}\centering
+      \texttt{\detokenize{figures/#1}}\\[4pt]\small\itshape
+      screenshot not yet inserted\end{minipage}}}%
+  \caption{#3}
+  \end{figure}}
+
+% One small cell picture inside a shared figure.  The height is capped so
+% the tall, narrow standard cells do not each fill a page.
+\newcommand{\cellpic}[3]{%
+  \begin{subfigure}[b]{#2}\centering
+  \IfFileExists{figures/#1}{%
+    \includegraphics[height=5.6cm,width=\linewidth,keepaspectratio]{#1}}{%
+    \fbox{\parbox[c][5.6cm][c]{0.9\linewidth}{\centering\scriptsize
+      \texttt{\detokenize{#1}}}}}
+  \caption{#3}
+  \end{subfigure}}
+
+\captionsetup[subfigure]{font=footnotesize}
+\lstset{basicstyle=\ttfamily\scriptsize, columns=fullflexible,
+        keepspaces=true, breaklines=true, frame=single,
+        rulecolor=\color{gray!50}}
+
+\newcommand{\lam}{\ensuremath{\lambda}}
+
+% Red note for something still to be confirmed. Remove every \confirm{} before submission.
+\newcommand{\confirm}[1]{\textcolor{red}{\textbf{[#1]}}}
+
+% Two pictures side by side (stick diagrams).  #1 file, #2 sub-caption, #3 label
+\newcommand{\halfpic}[3]{%
+  \begin{subfigure}[t]{0.48\linewidth}\centering
+  \IfFileExists{figures/#1}{\includegraphics[width=\linewidth]{#1}}{%
+    \fbox{\parbox[c][6cm][c]{0.9\linewidth}{\centering\scriptsize\texttt{\detokenize{#1}}}}}
+  \caption{#2}\label{#3}
+  \end{subfigure}}
+
+% Four pictures in a 2x2 grid (stick diagrams).  #1 file, #2 sub-caption, #3 label
+\newcommand{\quadpic}[3]{%
+  \begin{subfigure}[t]{0.40\linewidth}\centering
+  \IfFileExists{figures/#1}{\includegraphics[width=\linewidth]{#1}}{%
+    \fbox{\parbox[c][5cm][c]{0.9\linewidth}{\centering\scriptsize\texttt{\detokenize{#1}}}}}
+  \caption{#2}\label{#3}
+  \end{subfigure}}
+
+% A picture inside a figure: the image if the file exists, otherwise a labelled box.
+\newcommand{\imgmaybe}[2]{%
+  \IfFileExists{figures/#2}{\includegraphics[width=#1]{#2}}{%
+    \fbox{\parbox[c][4cm][c]{0.9\linewidth}{\centering\scriptsize\texttt{\detokenize{#2}}}}}}
+
+% An optional figure: shown only if the file exists, otherwise left out.
+\newcommand{\figopt}[3]{%
+  \IfFileExists{figures/#1}{\begin{figure}[H]\centering
+  \includegraphics[width=#2]{#1}\caption{#3}\end{figure}}{}}
+
+\title{\vspace{-1.5cm}\textbf{VLSI Design --- Course Project}\\[4pt]\large Volume 2: Parts II and III}
+\author{Divijat Somani \\ \texttt{2025102040} \\[4pt] \small Project files: \url{https://github.com/divijat/VLSI_Project-2025102040}}
+\date{\today}
+
+\begin{document}
+\setcounter{page}{30}
+\maketitle
+
+\begin{abstract}
+\noindent This is volume 2 of the report and covers Parts II and III. Part I (the
+4-bit carry-lookahead adder with TSPC flip-flops, \SI{180}{\nano\metre} CMOS at
+\SI{1.8}{\volt}) is in volume 1; its CLA core is reused here unchanged.
+
+In the 8-bit adder a control input \texttt{SIMD\_MODE} chooses between one
+8-bit add and two 4-bit adds, and the carry between the halves passes through
+a single NOR2 gating cell. I compare it with a plain 8-bit adder made of the
+same two CLAs with no gating (the baseline). Both are laid out in Magic and
+pass every function check on their extracted netlists. After
+layout, the worst-case delay is \SI{1119.6}{\pico\second} for the baseline and
+\SI{1189.0}{\pico\second} for the SIMD adder in 8-bit mode (+6.2\%), and
+\SI{754.5}{\pico\second} in 4-bit mode. On the brief's test vector the gating
+cell costs \textbf{+137.2\,ps (+25.6\%)}. At a shared \SI{742}{\mega\hertz}
+clock the SIMD adder draws \SI{1119.6}{\micro\watt} against the baseline's
+\SI{1134.1}{\micro\watt} over 10 cycles ($-1.3\%$), and 3.1\% more over 200
+random vectors. Its energy--delay product is 11.3\% higher. With input and
+output flip-flops (28 and 26) the two adders work up to a measured
+\SI{689.7}{\mega\hertz} (SIMD, 8-bit mode) and \SI{739.9}{\mega\hertz}
+(baseline).
+
+In Part III both adders are written in behavioural Verilog with the same
+carry equations as the transistor circuits. Exhaustive simulation passes
+512/512 (4-bit CLA) and 262,144/262,144 (SIMD adder, both modes), and the
+registered versions pass every clocked check. Both registered designs run on a
+Spartan-7 FPGA board and give the correct results on its LEDs, its 7-segment
+display and an HDMI waveform display.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\setcounter{part}{1}
+\part{A SIMD-reconfigurable 8-bit adder}
+
+\section{II.1 --- Structure of the SIMD adder}
+\label{sec:structure}
+%=======================================================================
+
+An adder that can work either as one wide adder or as several narrow ones
+is the basic building block of SIMD datapaths, as used in GPUs.
+I built it as the brief asks. The adder uses my Part I CLA core unchanged: the same netlist, the same cells
+and the same sizing. CLA0 adds the low nibbles ($A[3{:}0]$, $B[3{:}0]$, $C_{in}$)
+and CLA1 adds the high nibbles ($A[7{:}4]$, $B[7{:}4]$). The only new circuit is
+the cell that decides what CLA1 gets as its carry-in.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[blk/.style={draw, thick, minimum width=2.8cm,
+                    minimum height=1.4cm, align=center}, >=stealth]
+\node[blk] (c0) at (0,0) {CLA0\\(bits 3:0)};
+\node[draw, thick, minimum width=1.3cm, minimum height=0.9cm] (g) at (3.6,0) {NOR2};
+\node[blk] (c1) at (7.2,0) {CLA1\\(bits 7:4)};
+\draw[->] (c0.east) -- node[above]{$\overline{c_4}$} (g.west);
+\draw[->] (g.east) -- node[above]{$c_{in,1}$} (c1.west);
+\draw[->] (3.6,1.6) node[above]{\texttt{SIMD\_MODE}} -- (g.north);
+\draw[->] (0,1.6) node[above]{$A[3{:}0],\,B[3{:}0]$} -- (c0.north);
+\draw[->] (7.2,1.6) node[above]{$A[7{:}4],\,B[7{:}4]$} -- (c1.north);
+\draw[->] (-2.4,0) node[left]{$C_{in}$} -- (c0.west);
+\draw[->] ([xshift=-0.6cm]c0.south) -- ++(0,-0.9) node[below]{$S[3{:}0]$};
+\draw[->] ([xshift=0.7cm]c0.south)  -- ++(0,-0.9) node[below]{$C_4$};
+\draw[->] ([xshift=-0.6cm]c1.south) -- ++(0,-0.9) node[below]{$S[7{:}4]$};
+\draw[->] ([xshift=0.7cm]c1.south)  -- ++(0,-0.9) node[below]{$C_8$};
+\end{tikzpicture}
+\caption{The SIMD adder. The baseline is the same with the NOR2 removed and
+CLA0's carry-out $C_4$ wired straight to CLA1's carry-in.}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{The two modes.}
+\begin{tabular}{lll}
+\toprule
+\texttt{SIMD\_MODE} & CLA1 carry-in & Result \\
+\midrule
+0 & $c_{in,1} = C_4$ & one 8-bit sum: $S[7{:}0]$, carry-out $C_8$ \\
+1 & $c_{in,1} = 0$   & two 4-bit sums: $S[3{:}0]$ with $C_4$, and $S[7{:}4]$ with $C_8$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Baseline}
+The baseline is the brief's ``direct'' 8-bit CLA: CLA0's carry-out, which comes
+out of CLA0's own output inverter, goes straight into CLA1's carry-in. $C_4$ is
+an internal node there, because the baseline has no 4-bit mode.
+
+%=======================================================================
+\section{II.2 --- The carry-gating cell}
+\label{sec:gate}
+%=======================================================================
+
+\subsection{Why one NOR2}
+The gating cell has to pass the carry in mode 0 and force it to 0 in mode 1:
+\begin{equation}
+c_{in,1} = C_4 \cdot \overline{\texttt{SIMD\_MODE}}
+         = \overline{\,\overline{C_4} + \texttt{SIMD\_MODE}\,}.
+\end{equation}
+The Part I core already brings out the active-low carry $\overline{C_4}$ (the
+output of its \texttt{aoi3} carry gate, before the output inverter), so this is
+a single NOR2 with inputs $\overline{C_4}$ and \texttt{SIMD\_MODE}. It needs no
+inverter and adds only one gate to the carry path.
+
+\begin{table}[H]
+\centering
+\caption{Gating cell truth table.}
+\begin{tabular}{cccc}
+\toprule
+$\overline{C_4}$ & \texttt{SIMD\_MODE} & $c_{in,1}$ & meaning \\
+\midrule
+1 & 0 & 0 & mode 0, carry 0 passed \\
+0 & 0 & 1 & mode 0, carry 1 passed \\
+$\times$ & 1 & 0 & mode 1, carry blocked \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Sizing}
+\label{sec:gatesize}
+The NOR2 has to drive CLA1's carry-in. That pin feeds five gates (the carry
+inverter, the $c_2$ AOI21, both \texttt{aoi3} carry gates and the bit-0 XOR),
+about $193\lambda$ of gate width by hand count. A minimum NOR2 is too weak for
+that. But the NOR2's input is also a load on $\overline{C_4}$, which is driven
+by CLA0's \texttt{aoi3}, a gate with 3-high stacks on the critical path. Too big a
+NOR2 slows CLA0's own carry. So I chose the size by sweeping it on the full
+8-bit schematic.
+
+Each size was measured on the brief's vector (Cin rising and falling) and on
+three chained cases: CLA0's three slowest carry-out transitions from Part I,
+with CLA1 set to pass the carry through all four bits.
+
+\begin{table}[H]
+\centering
+\caption{Gating NOR2 size sweep, pre-layout. Worst = slowest of the five cases
+         over all outputs.}
+\begin{tabular}{lrrrr}
+\toprule
+NOR2 $W_n/W_p$ (\lam) & S7, Cin $0{\rightarrow}1$ & S7, Cin $1{\rightarrow}0$ & Worst & vs baseline \\
+\midrule
+baseline (no gate) & 520.3 & 762.9 & 1021.2 & --- \\
+5/26 (minimum)     & 625.8 & 961.1 & 1218.1 & $+19.3\%$ \\
+8/42               & 593.9 & 931.0 & 1188.1 & $+16.3\%$ \\
+10/45              & 593.9 & 904.2 & 1161.6 & $+13.7\%$ \\
+16/45              & 604.2 & 845.0 & 1103.2 & $+8.0\%$ \\
+20/45              & 611.0 & 824.1 & 1082.8 & $+6.0\%$ \\
+25/40              & 627.0 & 796.1 & 1055.5 & $+3.4\%$ \\
+28/37              & 638.4 & 782.8 & 1042.6 & $+2.1\%$ \\
+\textbf{30/35}     & \textbf{646.9} & \textbf{774.9} & \textbf{1035.1} & $\mathbf{+1.4\%}$ \\
+33/32              & 661.4 & 764.4 & 1047.6 & $+2.6\%$ \\
+35/30              & 672.5 & 758.0 & 1061.0 & $+3.9\%$ \\
+30/45 (folded)     & 628.0 & 796.1 & 1055.9 & $+3.4\%$ \\
+40/45 (folded)     & 644.9 & 783.7 & 1044.3 & $+2.3\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent All delays in \si{\pico\second}. Up to $20/45\lambda$ the worst case is
+a falling carry, where the NOR2's NMOS pulls CLA1's carry-in down, so NMOS width
+keeps helping. With $W_p = 45\lambda$ the cell has room for at most a $20\lambda$
+NMOS, so past that point the two widths trade against each other ($W_n + W_p =
+65\lambda$ fits the $128\lambda$ cell unfolded). Moving width from the PMOS to the
+NMOS speeds the falling carry and slows the rising one. The two are balanced at
+\textbf{$30/35\lambda$}, which has the smallest worst case of all sizes tried
+(\SI{1035.1}{\pico\second}, 1.4\% above the baseline) and needs no folding, so
+\textbf{I chose $30/35\lambda$}. The folded $30/45$ and $40/45$ are slower on the
+worst case and need a wider cell. The price is the rising carry: on the brief's
+vector ($C_{in}$ $0{\rightarrow}1$) $30/35$ is \SI{35.9}{\pico\second} slower than
+$20/45$. The full worst-case search (Section~\ref{sec:worst}) found no transition
+slower than these five cases before layout: its slowest was \SI{1035.1}{\pico\second},
+the falling chain case.
+
+%=======================================================================
+\section{Assumptions (Part II)}
+%=======================================================================
+
+\begin{enumerate}[leftmargin=*,noitemsep]
+\item \textbf{Two versions of each adder.} The brief's Part II quantities are
+      measured on the adders without flip-flops; the registered versions
+      (Section~\ref{sec:reg}) add flip-flops and a clock buffer, as the TA asked.
+\item \textbf{Registered signals.} $A$, $B$, $C_{in}$, \texttt{SIMD\_MODE} in;
+      $S$, $C_8$ and (SIMD only) $C_4$ out: 28 flip-flops in the SIMD adder, 26 in
+      the baseline.
+\item \textbf{Loads.} Every sum, $C_8$ and, in the SIMD adder, $C_4$ drive a
+      $20\lambda/10\lambda$ inverter.
+\item \textbf{Inputs} come through two unit inverters; \texttt{SIMD\_MODE} is
+      held constant during each run.
+\item \textbf{Power} of the three configurations is measured at one shared
+      clock and counts only the adder's supply.
+\item \textbf{Registered power} counts the clock buffer, the flip-flops and the
+      adder.
+\end{enumerate}
+
+%=======================================================================
+\section{Function verification (Part II)}
+\label{sec:p2func}
+%=======================================================================
+
+Both adders work: on the extracted layouts the baseline passes all 1012 test
+vectors and the SIMD adder all 1524 (both modes). The registered versions are
+checked with a clock (Section~\ref{sec:reg}).
+
+%=======================================================================
+\section{Layouts (II.1, II.2)}
+\label{sec:layout}
+%=======================================================================
+
+All four layouts are built from the Part I cells and laid out in one row like
+the Part I circuit, with the routing tracks above the row. The cores use exactly
+the Part I core's cells and wiring.
+The only new cell is the $30/35\lambda$ NOR2, made with the same template as the
+Part I \texttt{nor2} (cell height $128\lambda$). The registered versions add the
+Part I flip-flop (as its four stage cells) and the Part I clock buffer, with its
+last two stages doubled (Section~\ref{sec:reg}).
+
+\begin{table}[H]
+\centering
+\caption{Layouts. ``Width check'' compares every extracted transistor width with
+         the schematic.}
+\begin{tabular}{lrrrl}
+\toprule
+Layout & Cells & Size ($\lambda$) & Size (\si{\micro\metre}) & Width check \\
+\midrule
+gating NOR2       & 1   & $64 \times 128$    & $5.8 \times 11.5$     & identical (N 30,30; P 35,35) \\
+SIMD adder        & 61  & $4312 \times 298$  & $388.1 \times 26.8$   & identical, 324 devices \\
+Baseline          & 60  & $4248 \times 298$  & $382.3 \times 26.8$   & identical, 320 devices \\
+SIMD, registered  & 179 & $12140 \times 310$ & $1092.6 \times 27.9$  & identical, 664 devices \\
+Baseline, registered & 170 & $11552 \times 310$ & $1039.7 \times 27.9$ & identical, 638 devices \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The SIMD adder is \SI{0.0104}{\milli\metre\squared} against the baseline's
+\SI{0.0103}{\milli\metre\squared}. Both need 14 routing tracks, so the gating
+cell adds only its own $64\lambda$ of width. Registered, the SIMD adder is
+\SI{0.0305}{\milli\metre\squared} and the baseline \SI{0.0290}{\milli\metre\squared};
+the difference is the gating cell and the two extra flip-flops (\texttt{SIMD\_MODE}
+and $C_4$). The flip-flops take most of the area of the registered versions.
+
+\figmaybe{nor2g30.png}{0.25\linewidth}{Magic layout of the $30/35\lambda$ gating
+NOR2. Its stick diagram is in volume 1, with the other stick diagrams.}
+
+\figmaybe{simd8_lay_ts.png}{0.95\linewidth}{Magic layout of the SIMD adder
+(CLA0, gating NOR2, CLA1; 61 cells).}
+
+\figmaybe{base8_lay_ts.png}{0.95\linewidth}{Magic layout of the baseline adder
+(60 cells).}
+
+The registered layouts are single rows: the SIMD adder $12140 \times 310\lambda$
+(clock buffer, 28 flip-flops, both CLAs and the gating NOR2; 179 cells) and
+the baseline $11552 \times 310\lambda$ (clock buffer, 26 flip-flops, both CLAs;
+170 cells). At about 39:1 they are too thin to show legibly at page width,
+so they are not pictured.
+
+%=======================================================================
+\section{II.3 --- Worst-case delay in both modes}
+\label{sec:worst}
+%=======================================================================
+
+\subsection{How the worst case is found}
+Trying every input transition of a 17-input adder is $2^{17} \times 17$, about
+2.2 million transitions, which is not practical. The slowest path must be one of:
+\begin{enumerate}[leftmargin=*,noitemsep]
+\item inside CLA0 alone, or inside CLA1 alone (the Part I worst case);
+\item a change in CLA0 that flips $C_4$, which then travels through the gating
+      cell into CLA1 and on to $S[7{:}4]$ or $C_8$ (8-bit mode and baseline only).
+\end{enumerate}
+The search covers both:
+\begin{itemize}[leftmargin=*,noitemsep]
+\item every single-input change of CLA0 (9 inputs $\times$ 512 states) with CLA1
+      set to pass a carry through all four of its bits;
+\item every single-input change of CLA1 (8 inputs $\times$ 256 states) with its
+      carry-in held at 0, and again at 1;
+\item the same in mode 1, where CLA1's carry-in is forced to 0.
+\end{itemize}
+That is about 13,000 transitions per configuration, with every output measured,
+not just $S_7$.
+
+\subsection{Results}
+
+\begin{table}[H]
+\centering
+\caption{Worst-case delay (simulated, settled bench). Rank = where the
+         post-layout worst transition stood in the pre-layout search.}
+\begin{tabular}{lrrrcc}
+\toprule
+Configuration & Pre-layout & Post-layout & Layout & Output & Rank \\
+\midrule
+Baseline       & \SI{1021.2}{\pico\second} & \textbf{\SI{1119.6}{\pico\second}} & +9.6\%  & $S_7$ & 1 \\
+SIMD, mode 0   & \SI{1035.1}{\pico\second} & \textbf{\SI{1189.0}{\pico\second}} & +14.9\% & $S_6$ & 64 \\
+SIMD, mode 1   & \SI{672.6}{\pico\second}  & \textbf{\SI{754.5}{\pico\second}}  & +12.2\% & $S_3$ & 26 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent The search measured 13,312 transitions each for the baseline and
+mode 0, and 6,656 for mode 1. On the worst case the gating cell costs \textbf{+69.4\,ps (+6.2\%)} after layout
+($1189.0$ against $1119.6$\,ps) and +13.9\,ps (+1.4\%) before.
+
+\paragraph{Baseline.} The worst transition is $A = \texttt{0x0F}$,
+$B = \texttt{0xF1}$, $C_{in} = 1$, $a_1$ falling: bit 1 kills the carry, which
+then falls through both CLAs, and $S_7$ settles last. The SIMD adder is not
+slower here (\SI{1116.7}{\pico\second}), because its NOR2's $30\lambda$ NMOS
+pulls a falling carry down harder than the baseline's $10\lambda$ inverter NMOS.
+
+\paragraph{Mode 0.} The worst transition is $A = \texttt{0x05}$,
+$B = \texttt{0xF9}$, $C_{in} = 0$, $a_1$ rising: a \emph{rising} carry runs
+through both CLAs to $S_6$, and the NOR2 must pull CLA1's carry-in up through two
+series $35\lambda$ PMOS (+145.9\,ps over the baseline on this transition). After
+layout this path overtook the falling case; I kept the NOR2 size chosen before
+layout, as every size in Part I was fixed on the schematic.
+
+\paragraph{Mode 1.} The worst transition is $A = \texttt{0xFD}$,
+$B = \texttt{0x01}$, $C_{in} = 0$, $a_1$ rising, ending at $S_3$: the same kind of
+path as Part I's worst case, with almost the same delay (\SI{754.5}{\pico\second}
+against \SI{757.1}{\pico\second}). The gating NOR2 plays no part, because its
+output is held at 0.
+
+%=======================================================================
+\section{II.4(a) --- Delay penalty}
+\label{sec:penalty}
+%=======================================================================
+
+Brief's vector: $A = \texttt{0xFF}$, $B = \texttt{0x00}$, $C_{in}$ toggling, SIMD
+adder in mode 0, delay measured to $S_7$. Both directions of $C_{in}$ are given,
+because they behave differently.
+
+\begin{table}[H]
+\centering
+\caption{Delay to $S_7$ on the brief's vector (simulated).}
+\begin{tabular}{lrrr}
+\toprule
+ & Baseline & SIMD & Penalty \\
+\midrule
+\textbf{Post-layout, $C_{in}$ $0{\rightarrow}1$ (brief)} & \SI{536.8}{\pico\second} & \SI{674.0}{\pico\second} & \textbf{+137.2\,ps (+25.6\%)} \\
+Post-layout, $C_{in}$ $1{\rightarrow}0$ & \SI{796.7}{\pico\second} & \SI{792.5}{\pico\second} & $-4.2$\,ps ($-0.5\%$) \\
+Pre-layout, $C_{in}$ $0{\rightarrow}1$  & \SI{520.3}{\pico\second} & \SI{646.9}{\pico\second} & +126.6\,ps (+24.3\%) \\
+Pre-layout, $C_{in}$ $1{\rightarrow}0$  & \SI{762.9}{\pico\second} & \SI{774.9}{\pico\second} & +12.0\,ps (+1.6\%) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{equation}
+\text{Delay penalty} = \frac{t_{pd,SIMD} - t_{pd,baseline}}{t_{pd,baseline}}
+\times 100\% = \frac{674.0 - 536.8}{536.8} \times 100\% = +25.6\%
+\quad\text{(post-layout, brief's vector).}
+\end{equation}
+
+\paragraph{Why the rising carry costs more.} When $C_{in}$ rises, $\overline{C_4}$
+falls and the NOR2 has to pull CLA1's carry-in up through its two series PMOS
+($35\lambda$ each, about $17.5\lambda$ effective). The baseline does the same
+job with its output inverter's single $26\lambda$ PMOS, and the NOR2's input
+also adds load on $\overline{C_4}$. When $C_{in}$ falls, the NOR2's $30\lambda$
+NMOS pulls the carry-in down, which is stronger than the baseline's
+$10\lambda$ inverter NMOS, so after layout the SIMD adder is even 4.2\,ps faster
+in that direction. The rising penalty is larger than it would be with a
+$20/45\lambda$ NOR2 (Section~\ref{sec:gatesize}): the size was chosen for the
+worst case, and the brief's vector is a rising case.
+
+\paragraph{The slowest output is not always $S_7$.} For $C_{in}$ $0{\rightarrow}1$
+the slowest output on this vector is $S_6$: post-layout \SI{580.8}{\pico\second}
+for the baseline and \SI{732.1}{\pico\second} for the SIMD adder, a penalty of
++151.3\,ps (+26.1\%). For $C_{in}$ $1{\rightarrow}0$ it is $S_7$.
+
+\figmaybe{wave_p2rb_brief.png}{0.65\linewidth}{The brief's vector after layout,
+$C_{in}$ rising: $C_{in}$, $S_7$ of the baseline and $S_7$ of the SIMD adder.}
+
+\figmaybe{wave_p2rb_brief_fall.png}{0.65\linewidth}{The same with $C_{in}$ falling.}
+
+%=======================================================================
+\section{II.3/II.4 --- Maximum frequency}
+\label{sec:fmax}
+%=======================================================================
+
+\begin{equation}
+f_{max} = \frac{1}{t_{pd,max} + t_{setup} + t_{hold}},
+\qquad t_{setup} = \SI{120.3}{\pico\second},\;\; t_{hold} = \SI{38}{\pico\second}.
+\end{equation}
+
+\begin{table}[H]
+\centering
+\caption{Maximum frequency of the adders, brief's formula (theoretical), post-layout.}
+\begin{tabular}{lll}
+\toprule
+Configuration & $t_{pd,max}$ & $f_{max}$ \\
+\midrule
+Baseline     & \SI{1119.6}{\pico\second} & \SI{782.5}{\mega\hertz} \\
+SIMD, mode 0 & \SI{1189.0}{\pico\second} & \SI{742.2}{\mega\hertz} \\
+SIMD, mode 1 & \SI{754.5}{\pico\second}  & \SI{1095.5}{\mega\hertz} \\
+\midrule
+Shared clock used for power & \multicolumn{2}{l}{\textbf{\SI{742.2}{\mega\hertz}} ($T = \SI{1347.3}{\pico\second}$)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The shared clock.} Power is run at mode 0's \SI{742.2}{\mega\hertz},
+the slowest of the three. Every output of all three configurations was correct
+there, on the 12-vector power sequence and on 200 random vectors, so no slower
+clock was needed. These values are theoretical, because the formula has no
+clock-to-Q term; the measured maximum clock of the registered versions is in
+Section~\ref{sec:reg}.
+
+%=======================================================================
+\section{II.4(b) --- Power penalty}
+\label{sec:power}
+%=======================================================================
+
+\begin{equation}
+P_{avg} = \frac{V_{DD}}{T}\int_{T_1}^{T_2} I_{VDD}(t)\,\mathrm{d}t
+\end{equation}
+over 10 clock cycles, counting only the adder's own supply (both CLAs and the
+gating cell), not the input buffers or the load inverters. All three
+configurations get the same 12-vector input sequence: the low nibbles follow the
+Part I power sequence and the high nibbles follow the same sequence shifted by six
+vectors, so both halves switch. Every output is checked during each power run.
+A 200-vector run at the same clock is added as a check that 10 cycles are
+representative.
+
+\begin{table}[H]
+\centering
+\caption{Power at the shared clock, post-layout.}
+\begin{tabular}{llll}
+\toprule
+Configuration & $P_{avg}$ (10 cycles) & $P_{avg}$ (200 vectors) & Outputs correct \\
+\midrule
+Baseline     & \textbf{\SI{1134.1}{\micro\watt}} & \SI{1191.6}{\micro\watt} & 212/212 \\
+SIMD, mode 0 & \textbf{\SI{1119.6}{\micro\watt}} & \SI{1228.4}{\micro\watt} & 212/212 \\
+SIMD, mode 1 & \textbf{\SI{971.1}{\micro\watt}}  & \SI{1120.4}{\micro\watt} & 212/212 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent Energy per cycle over the 10 cycles ($P_{avg} \times T$): baseline
+\SI{1527.9}{\femto\joule}, mode 0 \SI{1508.4}{\femto\joule}, mode 1
+\SI{1308.3}{\femto\joule}.
+
+\begin{equation}
+\text{Power penalty} = \frac{P_{SIMD,mode0} - P_{baseline}}{P_{baseline}} \times 100\%
+= \frac{1119.6 - 1134.1}{1134.1} \times 100\% = \mathbf{-1.3\%}
+\quad\text{(10 cycles).}
+\end{equation}
+
+\paragraph{What this means.} The gating cell is one NOR2 next to two CLAs, so
+the power difference is small and its sign depends on the vectors: $-1.3\%$ over
+the brief's 10 cycles and $+3.1\%$ over 200 random vectors, the better estimate
+of the average.
+
+Mode 1 draws 13.3\% less than mode 0 over 10 cycles (8.8\% over 200 vectors):
+CLA1's carry-in is held at 0, so carry changes in CLA0 no longer ripple into
+CLA1.
+
+\figmaybe{wave_p2rb_power.png}{0.65\linewidth}{Supply current of the SIMD adder
+(mode 0) over the 12-vector power run at \SI{742.2}{\mega\hertz}, post-layout.}
+
+%=======================================================================
+\section{II.4(c) --- Energy--delay product}
+\label{sec:edp}
+%=======================================================================
+
+\begin{equation}
+\text{EDP} = P_{avg} \times t_{pd}^{2},
+\end{equation}
+using each design's worst-case $t_{pd}$ from Section~\ref{sec:worst}.
+
+\begin{table}[H]
+\centering
+\caption{Energy--delay product, post-layout.}
+\begin{tabular}{llll}
+\toprule
+Design & $P_{avg}$ & $t_{pd,max}$ & EDP \\
+\midrule
+Baseline     & \SI{1134.1}{\micro\watt} & \SI{1119.6}{\pico\second} & \SI{1.422e-21}{\joule\second} \\
+SIMD, mode 0 & \SI{1119.6}{\micro\watt} & \SI{1189.0}{\pico\second} & \SI{1.583e-21}{\joule\second} \\
+\midrule
+Penalty      & $-1.3\%$ & $+6.2\%$ & $\mathbf{+11.3\%}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent The delay enters squared, so the 6.2\% delay penalty alone gives
++12.8\%; the slightly lower 10-cycle power brings it to +11.3\%. With the
+200-vector power the EDPs are \SI{1.494e-21}{\joule\second} and
+\SI{1.737e-21}{\joule\second}, +16.3\%.
+
+%=======================================================================
+\section{Registered versions}
+\label{sec:reg}
+%=======================================================================
+
+As in Part I, the adders are also built with flip-flops on their inputs and
+outputs: the input flip-flops capture $A$, $B$, $C_{in}$ (and
+\texttt{SIMD\_MODE}) on a clock edge, the adder computes during the cycle, and
+the output flip-flops capture $S[7{:}0]$ and $C_8$ (and $C_4$) on the next edge.
+
+\begin{table}[H]
+\centering
+\caption{The registered adders.}
+\begin{tabular}{lll}
+\toprule
+ & SIMD adder & Baseline \\
+\midrule
+Input flip-flops  & 18 ($A$, $B$, $C_{in}$, \texttt{SIMD\_MODE}) & 17 ($A$, $B$, $C_{in}$) \\
+Output flip-flops & 10 ($S[7{:}0]$, $C_4$, $C_8$) & 9 ($S[7{:}0]$, $C_8$) \\
+Adder             & \texttt{simd8} (NOR2 $30/35\lambda$) & \texttt{base8} \\
+Clock buffer      & \multicolumn{2}{l}{Part I buffer, stages 3 and 4 doubled} \\
+Transistors (schematic) & 644 & 618 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Clock buffer.} The flip-flop is the Part I TSPC cell, which needs sharp
+clock edges. The registered adders have 26--28 flip-flops on one clock against
+14 in Part I. With the Part I buffer unchanged, the schematic clock edge at the
+flip-flops slows from \SI{113}{\pico\second} to \SI{182}{\pico\second} (10--90\%,
+rising). With its last two stages doubled (two $30/78\lambda$ inverters driving
+two $75/195\lambda$ inverters in parallel) the edge is \SI{115}{\pico\second}
+rising and \SI{111}{\pico\second} falling, the same as Part I's
+(\SI{113}{\pico\second} / \SI{109}{\pico\second}). After layout the edge is
+\SI{138}{\pico\second} / \SI{131}{\pico\second} (SIMD) and
+\SI{132}{\pico\second} / \SI{125}{\pico\second} (baseline), against Part I's
+\SI{130}{\pico\second} / \SI{123}{\pico\second}.
+
+\paragraph{Function check and maximum clock.} The method is the one used for Part
+I's full circuit. Inputs change at mid-cycle; the outputs are read late in the
+cycle after they have passed through both flip-flop stages. A clock period passes
+only if every output of every vector is correct, and the shortest passing
+period is found by bisection, then re-checked on a \SI{5}{\pico\second} grid
+above it. The vector set has 48 vectors (corners, the brief's vector in both
+directions and random vectors) plus the slowest single-input transitions from
+the worst-case search, each as a pair of consecutive vectors: 58 vectors before
+layout, 68 after. At a \SI{2.5}{\nano\second} clock all three configurations are
+correct, before and after layout (48/48 on the base set, then 58/58 and 68/68).
+
+\begin{table}[H]
+\centering
+\caption{Maximum clock of the registered adders (simulated). ``Formula'' is the
+         brief's $1/(t_{pd,max} + t_{setup} + t_{hold})$ with the post-layout
+         $t_{pd,max}$ of Section~\ref{sec:worst}; it is theoretical, because it has
+         no clock-to-Q term.}
+\begin{tabular}{lrrrr}
+\toprule
+Configuration & Measured, pre-layout & Measured, post-layout & $T_{min}$ (post) & Formula (theoretical) \\
+\midrule
+Baseline     & \SI{850.9}{\mega\hertz}  & \textbf{\SI{739.9}{\mega\hertz}} & \SI{1351.6}{\pico\second} & \SI{782.5}{\mega\hertz} \\
+SIMD, mode 0 & \SI{839.2}{\mega\hertz}  & \textbf{\SI{689.7}{\mega\hertz}} & \SI{1450.0}{\pico\second} & \SI{742.2}{\mega\hertz} \\
+SIMD, mode 1 & \SI{1160.9}{\mega\hertz} & \textbf{\SI{985.0}{\mega\hertz}} & \SI{1015.2}{\pico\second} & \SI{1095.5}{\mega\hertz} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent The measured clock is 5--10\% below the formula in every case, because
+a registered adder also has to cover the flip-flop's clock-to-Q delay
+(\SIrange{139}{160}{\pico\second} in Part I), which the formula leaves out; the
+formula's hold term (\SI{38}{\pico\second}) does not make up for it. As in Part I,
+the circuit fails at the formula's clock, so the measured value is the one to
+use. The vectors that set the limits are the worst-case transitions themselves:
+in mode 0 the rising-carry pair $A = \texttt{0x05} \rightarrow \texttt{0x07}$,
+$B = \texttt{0xF9}$ ($S_5$, $S_6$ fail at \SI{1447.9}{\pico\second}); in the
+baseline $A = \texttt{0x0F} \rightarrow \texttt{0x0D}$, $B = \texttt{0xF1}$,
+$C_{in} = 1$ ($S_7$ fails at \SI{1349.5}{\pico\second}). The SIMD adder in
+8-bit mode is 6.8\% slower than the baseline when registered.
+
+\paragraph{Power.} Total power of the registered adders, over 10 cycles of the
+same 12-vector sequence as Section~\ref{sec:power}, at one shared clock: mode 0's
+measured maximum, \SI{689.7}{\mega\hertz} ($T = \SI{1450.0}{\pico\second}$). This
+counts the circuit's own supply (clock buffer, flip-flops and adder); the input
+buffers and load inverters are not counted. Every output was correct in all
+three runs (12/12).
+
+\begin{table}[H]
+\centering
+\caption{Power of the registered adders at \SI{689.7}{\mega\hertz} (simulated).}
+\begin{tabular}{lrrr}
+\toprule
+Configuration & Pre-layout & Post-layout & Energy per cycle (post) \\
+\midrule
+Baseline     & \SI{3899.7}{\micro\watt} & \textbf{\SI{4878.4}{\micro\watt}} & \SI{7073.7}{\femto\joule} \\
+SIMD, mode 0 & \SI{4021.2}{\micro\watt} & \textbf{\SI{5049.4}{\micro\watt}} & \SI{7321.6}{\femto\joule} \\
+SIMD, mode 1 & \SI{3773.3}{\micro\watt} & \textbf{\SI{4734.2}{\micro\watt}} & \SI{6864.5}{\femto\joule} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent Both columns use the same \SI{1450.0}{\pico\second} clock. The layout
+adds about 25\% to the power (Part I: 24\%). Registered, the SIMD adder in
+8-bit mode draws \textbf{3.5\%} more than the baseline (3.1\% before layout).
+That is more than the adder-only penalty of Section~\ref{sec:power}
+($-1.3\%$/$+3.1\%$), because the SIMD adder also has two more flip-flops
+(\texttt{SIMD\_MODE} and $C_4$), and most of the power of a registered adder
+goes into the flip-flops and the clock: the adder alone draws about
+\SI{1.1}{\milli\watt} (Section~\ref{sec:power}, at a slightly faster clock), so
+roughly four fifths of the \SI{5}{\milli\watt} is the flip-flops and the clock
+buffer (a hand estimate from two different runs). Mode 1 draws 6.2\% less than mode 0.
+These numbers are the cost of the complete registered blocks; the brief's power
+and EDP penalties above are the cost of the gating itself.
+
+%=======================================================================
+\section{Summary of Part II}
+%=======================================================================
+
+\begin{table}[H]
+\centering
+\caption{Part II results, post-layout (all simulated).}
+\begin{tabular}{lll}
+\toprule
+Item & Result & Section \\
+\midrule
+Gating cell & one NOR2, $30/35\lambda$ & \ref{sec:gatesize} \\
+Layouts & SIMD $4312 \times 298\lambda$, baseline $4248 \times 298\lambda$ & \ref{sec:layout} \\
+Function checks & 1524/1524 (SIMD), 1012/1012 (baseline), extracted & \ref{sec:p2func} \\
+Worst-case $t_{pd}$ & baseline 1119.6\,ps, mode 0 1189.0\,ps, mode 1 754.5\,ps & \ref{sec:worst} \\
+Delay penalty, brief's vector & +137.2\,ps (+25.6\%) & \ref{sec:penalty} \\
+Delay penalty, worst case & +69.4\,ps (+6.2\%) & \ref{sec:worst} \\
+$f_{max}$ (brief's formula, theoretical) & 782.5 / 742.2 / 1095.5\,MHz & \ref{sec:fmax} \\
+Clock for power & 742.2\,MHz (all outputs correct) & \ref{sec:fmax} \\
+Power, 10 cycles & 1134.1 / 1119.6 / 971.1\,\si{\micro\watt} & \ref{sec:power} \\
+Power penalty & $-1.3\%$ (10 cycles), $+3.1\%$ (200 vectors) & \ref{sec:power} \\
+EDP penalty & +11.3\% & \ref{sec:edp} \\
+\midrule
+Registered layouts & SIMD $12140 \times 310\lambda$ (28 flip-flops), baseline $11552 \times 310\lambda$ (26) & \ref{sec:layout} \\
+Registered $f_{max}$, measured & 739.9 / 689.7 / 985.0\,MHz & \ref{sec:reg} \\
+Registered power at 689.7\,MHz & 4878.4 / 5049.4 / 4734.2\,\si{\micro\watt} (+3.5\% for mode 0) & \ref{sec:reg} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=======================================================================
+
+\clearpage
+\part{Verilog and FPGA implementation}
+
+\section{III.1 --- Behavioural Verilog}
+\label{sec:rtl}
+%=======================================================================
+
+I wrote four modules.
+
+\begin{table}[H]
+\centering
+\caption{The Verilog modules and the circuits they describe.}
+\begin{tabular}{lll}
+\toprule
+Module & What it is & Circuit it matches \\
+\midrule
+\texttt{cla4}      & 4-bit CLA, combinational & Part I core \\
+\texttt{cla4\_reg} & \texttt{cla4} with 9 input and 5 output registers & Part I full circuit (brief Fig.~1(i)) \\
+\texttt{simd8}     & two \texttt{cla4} and the carry-gating cell & Part II SIMD adder \\
+\texttt{simd8\_reg}& \texttt{simd8} with 18 input and 10 output registers & Part II registered SIMD adder \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The CLA}
+The CLA is not written as \texttt{a + b}. It uses the same logic as the
+transistor core: $t_i = a_i + b_i$ for the carries, $p_i = a_i \oplus b_i$
+for the sums, and the same two-level grouping:
+\begin{align*}
+g_i &= a_i b_i, \quad t_i = a_i + b_i, \quad p_i = a_i \oplus b_i\\
+G_{10} &= g_1 + t_1 g_0, \quad T_{10} = t_1 t_0, \quad
+G_{32} = g_3 + t_3 g_2, \quad T_{32} = t_3 t_2\\
+c_1 &= g_0 + t_0 c_0, \qquad c_2 = G_{10} + T_{10} c_0\\
+c_3 &= g_2 + t_2 G_{10} + t_2 T_{10} c_0, \qquad
+c_4 = G_{32} + T_{32} G_{10} + T_{32} T_{10} c_0\\
+s_i &= p_i \oplus c_i
+\end{align*}
+The brief writes the carries with $p_i$. Using $t_i$ gives the same carries:
+the two differ only when $a_i = b_i = 1$, and then $g_i = 1$ already. The
+testbench checks this on all 512 input combinations. The transistor-level
+choices (inverted carries, AOI/OAI gates) are not copied, because they
+implement the same logic.
+
+\subsection{The SIMD adder}
+\texttt{simd8} joins two \texttt{cla4} instances. CLA1's carry-in is
+\[
+c_{in,1} = C_4 \cdot \overline{\texttt{SIMD\_MODE}}
+         = \mathrm{NOR}\big(\overline{C_4},\, \texttt{SIMD\_MODE}\big),
+\]
+which is the Part II NOR2 gating cell written as logic. $C_4$ is an output,
+because it is the low adder's carry-out in 4-bit mode.
+
+\subsection{The registered versions}
+\texttt{cla4\_reg} and \texttt{simd8\_reg} register every input and every
+output on the rising clock edge, as the TSPC flip-flops do in Parts I and II.
+They have no reset, because the TSPC flip-flops have none.
+
+%=======================================================================
+\section{III.1 --- Test vectors and simulation}
+\label{sec:sim}
+%=======================================================================
+
+Each design has its own testbench (Icarus Verilog, waveforms in GTKWave). Each
+testbench first applies a short list of directed vectors, chosen to exercise
+the cases that matter, and then checks a large set of vectors against a
+reference model that uses Verilog's \texttt{+} (in 4-bit mode, each half
+separately). The registered testbenches also check that the outputs change only
+at a clock edge, and that a short input pulse between two edges does not reach
+the outputs. Every check passes.
+
+\begin{table}[H]
+\centering
+\caption{How each design was tested.}
+\begin{tabular}{p{2.6cm}p{11.6cm}}
+\toprule
+Testbench & Vectors \\
+\midrule
+\texttt{tb\_cla4} & 10 directed, then all 512 combinations of $A$, $B$, $C_{in}$ \\
+\texttt{tb\_cla4\_reg} & 8 directed, then all 512 combinations, clocked \\
+\texttt{tb\_simd8} & 16 directed in both modes, then all $2^{18} = 262{,}144$ combinations of $A$, $B$, $C_{in}$, \texttt{SIMD\_MODE} \\
+\texttt{tb\_simd8\_reg} & 9 directed, then 4,096 pseudo-random vectors, modes alternating \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Directed vectors}
+All values below were printed by the simulation.
+
+\begin{table}[H]
+\centering
+\caption{Directed vectors, \texttt{tb\_cla4}.}
+\small
+\begin{tabular}{llllll}
+\toprule
+$A$ & $B$ & $C_{in}$ & $S$ & $C_{out}$ & What it tests \\
+\midrule
+1111 & 0000 & 0 & 1111 & 0 & brief Q9 vector \\
+1111 & 0000 & 1 & 0000 & 1 & brief Q9, $c_0$ 0$\to$1: carry through all four bits \\
+0001 & 1101 & 0 & 1110 & 0 & Part I worst transition, before \\
+0011 & 1101 & 0 & 0000 & 1 & Part I worst transition: $a_1$ rises \\
+1111 & 1111 & 0 & 1110 & 1 & all generate \\
+0101 & 1010 & 1 & 0000 & 1 & all propagate, with carry-in \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The registered testbenches use the brief's vector, a few sums with and without
+carries, and a pulse on an input between two clock edges (which must not reach
+the outputs). They change the inputs at the falling clock edge, so every input
+is stable at the next rising edge.
+
+\subsection{Waveforms}
+
+\figmaybe{p3_wave_cla4.png}{\linewidth}{\texttt{tb\_cla4}: the directed
+vectors. The label row names each vector; the brief's Q9 vector is the first
+three.}
+
+\figmaybe{p3_wave_cla4_reg.png}{\linewidth}{\texttt{tb\_cla4\_reg}: each sum
+appears one clock period after its inputs are captured, and the pulse between
+two edges does not reach the outputs.}
+
+\figmaybe{p3_wave_simd8.png}{\linewidth}{\texttt{tb\_simd8}: the same inputs in
+both modes. With $C_{in} = 1$ the carry reaches CLA1 in 8-bit mode
+($S = 00$, $C_8 = 1$) and is blocked in 4-bit mode ($S = \mathrm{F0}$).}
+
+\figmaybe{p3_wave_simd8_reg.png}{\linewidth}{\texttt{tb\_simd8\_reg}: the
+registered SIMD adder, both modes, with the one-cycle latency.}
+
+\subsection{Latency of the registered adders}
+\label{sec:latency}
+A registered adder is a two-register pipeline: an input register, the adder,
+then an output register. Inputs captured at clock edge $k$ produce outputs at
+edge $k+1$. The adder has a full clock period to settle, which is the cycle
+that sets $f_{max}$ in Parts I and II.
+
+On the FPGA board the test vectors come from a third register, the vector
+generator. So, counted from the moment a new vector appears, the sum appears
+two edges later:
+
+\begin{table}[H]
+\centering
+\caption{When a vector $V$ reaches the outputs on the board.}
+\begin{tabular}{llll}
+\toprule
+Rising edge & Vector generator & Adder input registers & Adder output registers \\
+\midrule
+$k$   & $V$ appears & previous vector & older result \\
+$k+1$ & next vector & capture $V$ & previous result \\
+$k+2$ & \dots       & next vector  & $\mathrm{sum}(V)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+This is the behaviour the brief's Fig.~1(i) describes, and the transistor
+circuit of Part I behaves the same way. The on-board checker
+(Section~\ref{sec:fpga}) compares the outputs with the reference result delayed
+by two cycles.
+
+%=======================================================================
+\section{III.2 --- FPGA implementation}
+\label{sec:fpga}
+%=======================================================================
+
+\subsection{Board and flow}
+Both registered designs (\texttt{cla4\_reg} and \texttt{simd8\_reg}) were
+synthesised and implemented in Vivado 2019.2 for the course board, a Real
+Digital Boolean Board with a Xilinx Spartan-7 \texttt{XC7S50-CSGA324-1}. Each
+design has its own top-level module. The top-level module adds a test-vector
+generator, a self-checker, the board controls and the displays around the
+unchanged adder module.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[blk/.style={draw, thick, minimum height=1cm, align=center,
+                    font=\small}, >=stealth]
+\node[blk, minimum width=2.6cm] (src) at (0,0) {vector source\\\scriptsize switches / list / counter};
+\node[blk, minimum width=2.0cm] (vr)  at (3.4,0) {vector\\register};
+\node[blk, minimum width=3.0cm, fill=gray!12] (dut) at (7.0,0) {\texttt{cla4\_reg} or\\\texttt{simd8\_reg}};
+\node[blk, minimum width=2.6cm] (out) at (11.0,0) {LEDs, 7-segment,\\HDMI, PMOD};
+\node[blk, minimum width=3.0cm] (chk) at (7.0,-1.9) {reference \texttt{+},\\delayed 2 cycles};
+\node[blk, minimum width=1.2cm] (err) at (11.0,-1.9) {error\\LED};
+\draw[->] (src) -- (vr);
+\draw[->] (vr) -- (dut);
+\draw[->] (dut) -- (out);
+\draw[->] (vr.south) |- (chk.west);
+\draw[->] (dut.south) -- (chk.north);
+\draw[->] (chk) -- (err);
+\end{tikzpicture}
+\caption{FPGA top level. The shaded block is the module simulated in
+Section~\ref{sec:sim}.}
+\end{figure}
+
+\subsection{Clock}
+The board's \SI{100}{\mega\hertz} clock is divided to make the adder clock:
+\SI{1}{\mega\hertz} normally, and about \SI{3.1}{\hertz} after pressing a
+button, slow enough to follow each vector by eye. The FPGA test checks
+function, not speed: the FPGA's logic and wiring delays have nothing to do with
+the \SI{180}{\nano\metre} transistor circuits, whose delays are measured in
+Parts I and II.
+
+\subsection{Controls and outputs}
+\begin{table}[H]
+\centering
+\caption{Board controls and outputs.}
+\begin{tabular}{p{3.2cm}p{5.3cm}p{5.3cm}}
+\toprule
+ & 4-bit CLA & SIMD adder \\
+\midrule
+Switches & $A$ = \texttt{sw[3:0]}, $B$ = \texttt{sw[7:4]} & $A$ = \texttt{sw[7:0]}, $B$ = \texttt{sw[15:8]} \\
+\texttt{btn0} & $C_{in}$ (held) & $C_{in}$ (held) \\
+\texttt{btn1} & --- & toggles \texttt{SIMD\_MODE} \\
+\texttt{btn2} & clock \SI{1}{\mega\hertz} / \SI{3.1}{\hertz} & clock \SI{1}{\mega\hertz} / \SI{3.1}{\hertz} \\
+\texttt{btn3} & test mode: manual $\to$ list $\to$ exhaustive & same \\
+LEDs & $S$, $C_{out}$, $C_{in}$, test mode, error & $S$, $C_4$, $C_8$, $C_{in}$, \texttt{SIMD\_MODE}, test mode, error \\
+7-segment & $A$, $B$ (left), $C_{out}$, $S$ (right) & $A$, $B$ (left), $C_8$, $C_4$, $S$ (right) \\
+PMOD JA & $C_{out}$, $S$ & $C_8$, $C_4$, $S$ \\
+HDMI & waveforms of all inputs and outputs & same \\
+\bottomrule
+\end{tabular}
+\end{table}
+The 7-segment display delays $A$ and $B$ by two cycles, so the operands and the
+result on the display always belong together.
+
+\subsection{Test modes}
+\begin{enumerate}[nosep]
+\item \textbf{Manual.} The adder adds the switch values. Used at the slow clock
+  to show individual cases.
+\item \textbf{Directed list.} A fixed list of 14 vectors, repeated. For the
+  CLA: the brief's Q9 vector ($A = 1111$, $B = 0000$, $C_{in}$ toggling), all
+  generate, all propagate, all kill, and mixed sums. For the SIMD adder: the
+  brief's vector $\mathrm{FF} + 00$ with $C_{in}$ toggling in both modes,
+  $\mathrm{AA} + 55$ (all propagate) with and without $C_{in}$,
+  $\mathrm{FF} + \mathrm{FF} + 1$ in both modes, and a few mixed sums.
+\item \textbf{Exhaustive.} A counter steps through every input combination:
+  512 for the CLA, and $2^{18} = 262{,}144$ for the SIMD adder, where
+  \texttt{SIMD\_MODE} is one of the counted bits, so both modes are covered.
+  At \SI{1}{\mega\hertz} one SIMD sweep takes \SI{0.26}{\second}, and the
+  sweep repeats.
+\end{enumerate}
+In the list and exhaustive modes a checker computes $A + B + C_{in}$ (each half
+separately in 4-bit mode), delays it by two cycles to line up with the adder's
+output (Section~\ref{sec:latency}), and compares. Any mismatch turns on the
+error LED, which stays on until the test mode changes.
+
+%=======================================================================
+\section{III.2 --- Hardware test scenarios and results}
+\label{sec:hw}
+%=======================================================================
+
+\subsection{How the waveforms were captured}
+The brief asks for oscilloscope captures. With the TA's permission I used an
+on-board display instead. The FPGA samples every adder input and output with its
+\SI{100}{\mega\hertz} clock and draws them as waveforms on an HDMI monitor,
+like a logic analyser. At \SI{1}{\mega\hertz} the picture is triggered on the
+start of the vector list or sweep, so it stands still; at \SI{3.1}{\hertz} it
+scrolls. The outputs are also on the PMOD connector, so an oscilloscope can be
+connected to the same signals.
+
+\subsection{Test scenarios and results}
+I tested both designs in manual mode: operands set on the switches, the clock
+at \SI{1}{\mega\hertz} or slowed down, and the result read from the LEDs, the 7-segment
+display and the HDMI screen. In manual mode the on-board checker is off (it
+needs a known vector sequence), so these results were checked by eye against
+the operands.
+
+\begin{table}[H]
+\centering
+\caption{Hardware tests (manual mode). All results correct.}
+\begin{tabular}{p{1.9cm}p{3.6cm}p{4.2cm}p{4.0cm}}
+\toprule
+Design & Inputs & Expected & Seen on the board \\
+\midrule
+4-bit CLA & $A = 2$, $B = 4$, $C_{in} = 0$ & $S = 6$, $C_{out} = 0$, two edges after the inputs & $S = 6$, $C_{out} = 0$, two edges later (Fig.~\ref{fig:hw_cla}) \\
+4-bit CLA & $A = 1$, $B = 1$, $C_{in} = 0$ & $S = 0010$, $C_{out} = 0$ & $S = 0010$, $C_{out} = 0$ (Fig.~\ref{fig:hw_cla_board}) \\
+SIMD, 8-bit & $A = 01$, $B = 01$, $C_{in} = 0$ & $S = 02$, $C_4 = C_8 = 0$ & $S = 02$, $C_4 = C_8 = 0$ (Fig.~\ref{fig:hw_simd1}) \\
+SIMD, 8-bit & $A = \mathrm{FF}$, $B = \mathrm{FF}$, $C_{in} = 0$ & $S = \mathrm{FE}$, $C_4 = 1$, $C_8 = 1$: the low half's carry reaches the high half & $S = \mathrm{FE}$, $C_4 = 1$, $C_8 = 1$ (Fig.~\ref{fig:hw_simd2}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[t]{0.49\linewidth}\centering
+\imgmaybe{\linewidth}{p3_hdmi_cla.png}
+\caption{4-bit CLA on the HDMI display, \SI{1}{\mega\hertz}: $2 + 4 + 0 = 6$.
+The shaded columns mark one input vector and the period in which its result
+appears, two clock edges later (Section~\ref{sec:latency}).}
+\label{fig:hw_cla}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.49\linewidth}\centering
+\imgmaybe{\linewidth}{p3_board_cla.png}
+\caption{4-bit CLA on the board: $1 + 1 + 0 = 2$. Right display: $C_{out}$,
+$S$; LEDs 0--3 $S$, LED 4 $C_{out}$.}
+\label{fig:hw_cla_board}
+\end{subfigure}
+
+\medskip
+\begin{subfigure}[t]{0.49\linewidth}\centering
+\imgmaybe{\linewidth}{p3_board_simd1.png}
+\caption{SIMD adder, 8-bit mode: $01 + 01 = 02$. Right display: $C_8$, $C_4$,
+$S$; LEDs 0--7 $S$, LED 8 $C_4$, LED 9 $C_8$.}
+\label{fig:hw_simd1}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.49\linewidth}\centering
+\imgmaybe{\linewidth}{p3_board_simd2.png}
+\caption{SIMD adder, 8-bit mode: $\mathrm{FF} + \mathrm{FF} = \mathrm{1FE}$,
+with $C_4 = 1$ (LED 8) and $C_8 = 1$ (LED 9).}
+\label{fig:hw_simd2}
+\end{subfigure}
+\caption{Hardware results. On the board photos the left display shows $A$ and
+$B$, and LED 14 is the slow-clock indicator.}
+\label{fig:hw}
+\end{figure}
+
+%=======================================================================
+\section{Summary of Part III}
+%=======================================================================
+
+\begin{table}[H]
+\centering
+\caption{Part III results.}
+\begin{tabular}{lll}
+\toprule
+Item & Result & Section \\
+\midrule
+Verilog & 4 modules, same carry logic as the transistor circuits & \ref{sec:rtl} \\
+Simulation, 4-bit CLA & 512/512 exhaustive; registered 521/521 & \ref{sec:sim} \\
+Simulation, SIMD adder & 262,144/262,144 exhaustive; registered 4,106/4,106 & \ref{sec:sim} \\
+FPGA & both designs implemented on a Spartan-7 XC7S50 & \ref{sec:fpga} \\
+Hardware & manual tests on both designs, all correct & \ref{sec:hw} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=======================================================================
+
+\begin{thebibliography}{9}
+\bibitem{brief} A.~Srivastava, \emph{VLSI Design: Course Project}, IIIT
+  Hyderabad, Monsoon 2026 (project brief, with the \SI{180}{\nano\metre}
+  device models and the Magic technology file).
+\bibitem{rabaey} J.~M.~Rabaey, A.~Chandrakasan and B.~Nikoli\'c,
+  \emph{Digital Integrated Circuits: A Design Perspective}, 2nd~ed.,
+  Prentice Hall, 2003.
+\bibitem{kang} S.-M.~Kang and Y.~Leblebici, \emph{CMOS Digital Integrated
+  Circuits: Analysis and Design}, 3rd~ed., McGraw-Hill, 2003.
+\bibitem{slides} A.~Srivastava, \emph{VLSI Design}, lecture slides, IIIT
+  Hyderabad, Monsoon 2026.
+\bibitem{hp} J.~L.~Hennessy and D.~A.~Patterson, \emph{Computer Architecture:
+  A Quantitative Approach}, Morgan Kaufmann.
+\bibitem{mosis} MOSIS, \emph{MOSIS Scalable CMOS (SCMOS) Design Rules}
+  (the \texttt{SCN6M\_DEEP} rule set).
+\bibitem{ngspice} H.~Vogt et al., \emph{Ngspice User's Manual}, ngspice
+  project.
+\bibitem{magic} J.~Ousterhout et al., \emph{Magic VLSI Layout Tool},
+  R.~T.~Edwards (maintainer), opencircuitdesign.com.
+\end{thebibliography}
+
+\end{document}
