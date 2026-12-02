@@ -962,6 +962,24 @@ separately in 4-bit mode), delays it by two cycles to line up with the adder's
 output (Section~\ref{sec:latency}), and compares. Any mismatch turns on the
 error LED, which stays on until the test mode changes.
 
+\subsection{Synthesised circuits}
+Figures~\ref{fig:synth_cla} and~\ref{fig:synth_simd} are Vivado's schematics of
+the synthesised adders, from separate projects with \texttt{cla4\_reg} and
+\texttt{simd8\_reg} as the top module, without the board logic around them.
+The registers are as designed: 14 flip-flops (\texttt{FDRE}) in the 4-bit CLA
+(9 input, 5 output) and 28 in the SIMD adder (18 input, 10 output). Vivado maps
+all of the carry and sum logic into look-up tables (LUT3 to LUT6), so the gate
+structure of the transistor circuit (the $t$/$p$ grouping and the AOI/OAI
+gates) is not kept on the FPGA; only the logic function is.
+
+\figmaybe{p3_synth_cla4.png}{\linewidth}{Synthesised \texttt{cla4\_reg}: 9 input
+and 5 output flip-flops, 7 LUTs for the carry and sum logic, input and output
+buffers, and a global clock buffer.\label{fig:synth_cla}}
+
+\figmaybe{p3_synth_simd8.png}{\linewidth}{Synthesised \texttt{simd8\_reg}: 18
+input and 10 output flip-flops (including \texttt{simd\_mode} and $C_4$) around
+the LUT logic of the two CLAs and the carry gate.\label{fig:synth_simd}}
+
 %=======================================================================
 \section{III.2 --- Hardware test scenarios and results}
 \label{sec:hw}
