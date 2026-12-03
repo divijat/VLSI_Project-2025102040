@@ -1,0 +1,45 @@
+* ======================================================================
+* Q6 - Clock buffer delay and rise time (post-layout, extracted layout clk_buffer).
+* Divijat Somani, 2025102040
+* Netlist: POST-LAYOUT (extracted from the Magic layout, with its parasitic capacitances).
+*
+* The buffer drives the clock pins of all 14 flip-flops (14 x 54 lambda). Delay is
+* 50% of the clock pin to 50% of the internal clock, on the second rising edge.
+* Prints 289.7 ps delay, 126.8 ps rise time.
+*
+* Run from this folder:  ngspice clock_buffer_post.cir
+* ======================================================================
+.include ../../../1_Schematics_and_Layout/pre_layout_schematic/models/TSMC_180nm.txt
+.param SUPPLY = 1.8
+.param LAMBDA = 0.09u
+.include ../../../1_Schematics_and_Layout/pre_layout_schematic/inv.sp
+Vdd vdd 0 1.8
+Vin clk 0 PULSE(0 1.8 2n 50p 50p 4n 8n)
+.include ../../../1_Schematics_and_Layout/post_layout_netlist/clkbuf_post.sp
+X1 clk clk_int vdd 0 clkbuf_post
+* load: the clock inputs of the 14 flip-flops (54 lambda each, 756 lambda)
+XL0 clk_int nc0 vdd 0 inv wnl=15 wpl=39
+XL1 clk_int nc1 vdd 0 inv wnl=15 wpl=39
+XL2 clk_int nc2 vdd 0 inv wnl=15 wpl=39
+XL3 clk_int nc3 vdd 0 inv wnl=15 wpl=39
+XL4 clk_int nc4 vdd 0 inv wnl=15 wpl=39
+XL5 clk_int nc5 vdd 0 inv wnl=15 wpl=39
+XL6 clk_int nc6 vdd 0 inv wnl=15 wpl=39
+XL7 clk_int nc7 vdd 0 inv wnl=15 wpl=39
+XL8 clk_int nc8 vdd 0 inv wnl=15 wpl=39
+XL9 clk_int nc9 vdd 0 inv wnl=15 wpl=39
+XL10 clk_int nc10 vdd 0 inv wnl=15 wpl=39
+XL11 clk_int nc11 vdd 0 inv wnl=15 wpl=39
+XL12 clk_int nc12 vdd 0 inv wnl=15 wpl=39
+XL13 clk_int nc13 vdd 0 inv wnl=15 wpl=39
+.tran 1p 20n
+
+.control
+  run
+  meas tran td TRIG v(clk) VAL=0.9 RISE=2 TARG v(clk_int) VAL=0.9 RISE=2
+  meas tran tr TRIG v(clk_int) VAL=0.18 RISE=2 TARG v(clk_int) VAL=1.62 RISE=2
+  let a = td*1e12
+  let b = tr*1e12
+  echo "clock buffer delay = $&a ps, rise time (10-90%) at its output = $&b ps"
+.endc
+.end

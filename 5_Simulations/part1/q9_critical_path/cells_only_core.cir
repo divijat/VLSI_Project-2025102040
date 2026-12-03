@@ -1,0 +1,68 @@
+* ======================================================================
+* Q9 - Where the layout delay comes from: the core built from extracted cells
+* with ideal (zero-length) wires between them (cla4_core_cells.sp).
+* Divijat Somani, 2025102040
+* Netlist: POST-LAYOUT CELLS (each gate is its extracted layout cell; the wires
+* between cells are ideal).
+*
+* Worst transition of this version: a=5, b=9, cin=0, a1 toggles, output s3.
+* All inputs are held steady for 4 ns first; inputs through two unit inverters,
+* every output driving one 20/10 lambda load inverter.
+* Prints 734.5 ps. Schematic 673.2 ps -> cells only 734.5 ps -> full layout 757.1 ps:
+* 73% of the layout penalty is inside the cells, 27% is the wiring.
+*
+* Run from this folder:  ngspice cells_only_core.cir
+* ======================================================================
+.include ../../../1_Schematics_and_Layout/pre_layout_schematic/models/TSMC_180nm.txt
+.param SUPPLY = 1.8
+.param LAMBDA = 0.09u
+.include ../../../1_Schematics_and_Layout/pre_layout_schematic/inv.sp
+.include cla4_core_cells.sp
+Vdd vdd 0 1.8
+VddL vddl 0 1.8
+Va0 a0_i 0 1.800
+Va1 a1_i 0 PWL(0 0.000 4n 0.000 4.05n 1.800 10n 1.800)
+Va2 a2_i 0 1.800
+Va3 a3_i 0 0.000
+Vb0 b0_i 0 1.800
+Vb1 b1_i 0 0.000
+Vb2 b2_i 0 0.000
+Vb3 b3_i 0 1.800
+Vcin cin_i 0 0.000
+* every input reaches the core through two unit inverters
+XB1a0 a0_i a0_x vdd 0 inv wnl=5 wpl=13
+XB2a0 a0_x a0   vdd 0 inv wnl=5 wpl=13
+XB1a1 a1_i a1_x vdd 0 inv wnl=5 wpl=13
+XB2a1 a1_x a1   vdd 0 inv wnl=5 wpl=13
+XB1a2 a2_i a2_x vdd 0 inv wnl=5 wpl=13
+XB2a2 a2_x a2   vdd 0 inv wnl=5 wpl=13
+XB1a3 a3_i a3_x vdd 0 inv wnl=5 wpl=13
+XB2a3 a3_x a3   vdd 0 inv wnl=5 wpl=13
+XB1b0 b0_i b0_x vdd 0 inv wnl=5 wpl=13
+XB2b0 b0_x b0   vdd 0 inv wnl=5 wpl=13
+XB1b1 b1_i b1_x vdd 0 inv wnl=5 wpl=13
+XB2b1 b1_x b1   vdd 0 inv wnl=5 wpl=13
+XB1b2 b2_i b2_x vdd 0 inv wnl=5 wpl=13
+XB2b2 b2_x b2   vdd 0 inv wnl=5 wpl=13
+XB1b3 b3_i b3_x vdd 0 inv wnl=5 wpl=13
+XB2b3 b3_x b3   vdd 0 inv wnl=5 wpl=13
+XB1cin cin_i cin_x vdd 0 inv wnl=5 wpl=13
+XB2cin cin_x cin   vdd 0 inv wnl=5 wpl=13
+X1 a0 a1 a2 a3 b0 b1 b2 b3 cin s0 s1 s2 s3 cout cout_n vdd 0 cla4_core_cells
+* every output drives one 20/10 lambda load inverter
+XLs0 s0 ncs0 vddl 0 inv wnl=10 wpl=20
+XLs1 s1 ncs1 vddl 0 inv wnl=10 wpl=20
+XLs2 s2 ncs2 vddl 0 inv wnl=10 wpl=20
+XLs3 s3 ncs3 vddl 0 inv wnl=10 wpl=20
+XLcout cout nccout vddl 0 inv wnl=10 wpl=20
+
+.tran 1p 9n
+
+.control
+  run
+  meas tran tin  WHEN v(a1)=0.9 CROSS=1 TD=3.5n
+  meas tran tout WHEN v(s3)=0.9 CROSS=1 TD=3.5n
+  let d = (tout - tin)*1e12
+  echo "a1 -> s3 delay = $&d ps"
+.endc
+.end

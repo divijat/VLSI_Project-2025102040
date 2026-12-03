@@ -1,0 +1,158 @@
+* ======================================================================
+* Part II Q3 - Worst-case delay of the SIMD adder, mode 0 (one 8-bit add)
+* (post-layout, extracted layout simd8_lay_ts).
+* Divijat Somani, 2025102040
+* Netlist: POST-LAYOUT (extracted from the Magic layout, with its parasitic capacitances).
+*
+* The worst transition found by the worst-case search: A=05, B=F9, cin=0,
+* then a1 toggles. All inputs are held steady for 4 ns first. Inputs through two
+* unit inverters, every output driving one 20/10 lambda load inverter. Every
+* output is measured; the slowest is t_pd,max.
+* Prints 1189.0 ps (output s6).
+*
+* Run from this folder:  ngspice worst_case_m0_post.cir
+* ======================================================================
+.include ../../../1_Schematics_and_Layout/pre_layout_schematic/models/TSMC_180nm.txt
+.param SUPPLY = 1.8
+.param LAMBDA = 0.09u
+.include ../../../1_Schematics_and_Layout/pre_layout_schematic/inv.sp
+.include ../../../1_Schematics_and_Layout/post_layout_netlist/part2/simd8_ts_post.sp
+Vdd  vdd  0 1.8
+Vddi vddi 0 1.8
+Vddl vddl 0 1.8
+* input values before (..b) and after (..a) the edge at 4 ns, set per case below
+.param a0b=0 a0a=0 a1b=0 a1a=0 a2b=0 a2a=0 a3b=0 a3a=0 a4b=0 a4a=0 a5b=0 a5a=0 a6b=0 a6a=0 a7b=0 a7a=0 b0b=0 b0a=0 b1b=0 b1a=0 b2b=0 b2a=0 b3b=0 b3a=0 b4b=0 b4a=0 b5b=0 b5a=0 b6b=0 b6a=0 b7b=0 b7a=0 cinb=0 cina=0 modeb=0 modea=0
+* every input reaches the adder through two unit inverters
+Va0 a0_i 0 PWL(0 {a0b} 4n {a0b} 4.05n {a0a} 11n {a0a})
+XB1a0 a0_i a0_x vddi 0 inv wnl=5 wpl=13
+XB2a0 a0_x a0 vddi 0 inv wnl=5 wpl=13
+Va1 a1_i 0 PWL(0 {a1b} 4n {a1b} 4.05n {a1a} 11n {a1a})
+XB1a1 a1_i a1_x vddi 0 inv wnl=5 wpl=13
+XB2a1 a1_x a1 vddi 0 inv wnl=5 wpl=13
+Va2 a2_i 0 PWL(0 {a2b} 4n {a2b} 4.05n {a2a} 11n {a2a})
+XB1a2 a2_i a2_x vddi 0 inv wnl=5 wpl=13
+XB2a2 a2_x a2 vddi 0 inv wnl=5 wpl=13
+Va3 a3_i 0 PWL(0 {a3b} 4n {a3b} 4.05n {a3a} 11n {a3a})
+XB1a3 a3_i a3_x vddi 0 inv wnl=5 wpl=13
+XB2a3 a3_x a3 vddi 0 inv wnl=5 wpl=13
+Va4 a4_i 0 PWL(0 {a4b} 4n {a4b} 4.05n {a4a} 11n {a4a})
+XB1a4 a4_i a4_x vddi 0 inv wnl=5 wpl=13
+XB2a4 a4_x a4 vddi 0 inv wnl=5 wpl=13
+Va5 a5_i 0 PWL(0 {a5b} 4n {a5b} 4.05n {a5a} 11n {a5a})
+XB1a5 a5_i a5_x vddi 0 inv wnl=5 wpl=13
+XB2a5 a5_x a5 vddi 0 inv wnl=5 wpl=13
+Va6 a6_i 0 PWL(0 {a6b} 4n {a6b} 4.05n {a6a} 11n {a6a})
+XB1a6 a6_i a6_x vddi 0 inv wnl=5 wpl=13
+XB2a6 a6_x a6 vddi 0 inv wnl=5 wpl=13
+Va7 a7_i 0 PWL(0 {a7b} 4n {a7b} 4.05n {a7a} 11n {a7a})
+XB1a7 a7_i a7_x vddi 0 inv wnl=5 wpl=13
+XB2a7 a7_x a7 vddi 0 inv wnl=5 wpl=13
+Vb0 b0_i 0 PWL(0 {b0b} 4n {b0b} 4.05n {b0a} 11n {b0a})
+XB1b0 b0_i b0_x vddi 0 inv wnl=5 wpl=13
+XB2b0 b0_x b0 vddi 0 inv wnl=5 wpl=13
+Vb1 b1_i 0 PWL(0 {b1b} 4n {b1b} 4.05n {b1a} 11n {b1a})
+XB1b1 b1_i b1_x vddi 0 inv wnl=5 wpl=13
+XB2b1 b1_x b1 vddi 0 inv wnl=5 wpl=13
+Vb2 b2_i 0 PWL(0 {b2b} 4n {b2b} 4.05n {b2a} 11n {b2a})
+XB1b2 b2_i b2_x vddi 0 inv wnl=5 wpl=13
+XB2b2 b2_x b2 vddi 0 inv wnl=5 wpl=13
+Vb3 b3_i 0 PWL(0 {b3b} 4n {b3b} 4.05n {b3a} 11n {b3a})
+XB1b3 b3_i b3_x vddi 0 inv wnl=5 wpl=13
+XB2b3 b3_x b3 vddi 0 inv wnl=5 wpl=13
+Vb4 b4_i 0 PWL(0 {b4b} 4n {b4b} 4.05n {b4a} 11n {b4a})
+XB1b4 b4_i b4_x vddi 0 inv wnl=5 wpl=13
+XB2b4 b4_x b4 vddi 0 inv wnl=5 wpl=13
+Vb5 b5_i 0 PWL(0 {b5b} 4n {b5b} 4.05n {b5a} 11n {b5a})
+XB1b5 b5_i b5_x vddi 0 inv wnl=5 wpl=13
+XB2b5 b5_x b5 vddi 0 inv wnl=5 wpl=13
+Vb6 b6_i 0 PWL(0 {b6b} 4n {b6b} 4.05n {b6a} 11n {b6a})
+XB1b6 b6_i b6_x vddi 0 inv wnl=5 wpl=13
+XB2b6 b6_x b6 vddi 0 inv wnl=5 wpl=13
+Vb7 b7_i 0 PWL(0 {b7b} 4n {b7b} 4.05n {b7a} 11n {b7a})
+XB1b7 b7_i b7_x vddi 0 inv wnl=5 wpl=13
+XB2b7 b7_x b7 vddi 0 inv wnl=5 wpl=13
+Vcin cin_i 0 PWL(0 {cinb} 4n {cinb} 4.05n {cina} 11n {cina})
+XB1cin cin_i cin_x vddi 0 inv wnl=5 wpl=13
+XB2cin cin_x cin vddi 0 inv wnl=5 wpl=13
+Vmode mode_i 0 PWL(0 {modeb} 4n {modeb} 4.05n {modea} 11n {modea})
+XB1mode mode_i mode_x vddi 0 inv wnl=5 wpl=13
+XB2mode mode_x mode vddi 0 inv wnl=5 wpl=13
+X1 a0 a1 a2 a3 a4 a5 a6 a7 b0 b1 b2 b3 b4 b5 b6 b7 cin mode s0 s1 s2 s3 s4 s5 s6 s7 c4 c8 vdd 0 simd8_ts_post
+* every output drives one 20/10 lambda load inverter
+XLs0 s0 ncs0 vddl 0 inv wnl=10 wpl=20
+XLs1 s1 ncs1 vddl 0 inv wnl=10 wpl=20
+XLs2 s2 ncs2 vddl 0 inv wnl=10 wpl=20
+XLs3 s3 ncs3 vddl 0 inv wnl=10 wpl=20
+XLs4 s4 ncs4 vddl 0 inv wnl=10 wpl=20
+XLs5 s5 ncs5 vddl 0 inv wnl=10 wpl=20
+XLs6 s6 ncs6 vddl 0 inv wnl=10 wpl=20
+XLs7 s7 ncs7 vddl 0 inv wnl=10 wpl=20
+XLc4 c4 ncc4 vddl 0 inv wnl=10 wpl=20
+XLc8 c8 ncc8 vddl 0 inv wnl=10 wpl=20
+
+.tran 1p 8n
+
+.control
+  * A=05 B=F9 cin=0, a1 toggles
+  alterparam a0b=1.8
+  alterparam a0a=1.8
+  alterparam a1b=0
+  alterparam a1a=1.8
+  alterparam a2b=1.8
+  alterparam a2a=1.8
+  alterparam a3b=0
+  alterparam a3a=0
+  alterparam a4b=0
+  alterparam a4a=0
+  alterparam a5b=0
+  alterparam a5a=0
+  alterparam a6b=0
+  alterparam a6a=0
+  alterparam a7b=0
+  alterparam a7a=0
+  alterparam b0b=1.8
+  alterparam b0a=1.8
+  alterparam b1b=0
+  alterparam b1a=0
+  alterparam b2b=0
+  alterparam b2a=0
+  alterparam b3b=1.8
+  alterparam b3a=1.8
+  alterparam b4b=1.8
+  alterparam b4a=1.8
+  alterparam b5b=1.8
+  alterparam b5a=1.8
+  alterparam b6b=1.8
+  alterparam b6a=1.8
+  alterparam b7b=1.8
+  alterparam b7a=1.8
+  alterparam cinb=0
+  alterparam cina=0
+  alterparam modeb=0
+  alterparam modea=0
+  reset
+  run
+  meas tran tin WHEN v(a1)=0.9 CROSS=1 TD=3.5n
+  let d7 = -1
+  let worst = 0
+  set wout = none
+  * an output that does not switch gives a "measure ... out of interval" message and is skipped
+  foreach o s0 s1 s2 s3 s4 s5 s6 s7 c4 c8
+    let tt = -1
+    meas tran tt WHEN v($o)=0.9 CROSS=1 TD=3.5n
+    let dd = (tt - tin)*1e12
+    if (tt gt 0) and (dd gt 0) and (dd lt 3000)
+      if dd gt worst
+        let worst = dd
+        set wout = $o
+      end
+    end
+  end
+  let tt = -1
+  meas tran tt WHEN v(s7)=0.9 CROSS=1 TD=3.5n
+  if tt gt 0
+    let d7 = (tt - tin)*1e12
+  end
+  echo "a1 -> slowest output $wout: $&worst ps"
+.endc
+.end

@@ -1,0 +1,59 @@
+* ======================================================================
+* Q2 - Inverter rise and fall delay against Wp/Wn (pre-layout).
+* Divijat Somani, 2025102040
+* Netlist: PRE-LAYOUT (schematic netlist, no layout parasitics).
+*
+* Chain: pulse -> shaping inverter X0 -> inverter under test X1 -> load X2 -> X3.
+* All inverters have the same Wp/Wn; X2 and X3 are 4x the size of X1 (fan-out 4).
+* Wn = 5 lambda, Wp swept 10..17 lambda.
+* Prints tpHL, tpLH and their average for each ratio, and the ratio where
+* tpHL = tpLH: 2.58, used as 2.6 (Wp = 13 lambda).
+*
+* Run from this folder:  ngspice taskA2_delay.cir
+* ======================================================================
+.include ../../../1_Schematics_and_Layout/pre_layout_schematic/models/TSMC_180nm.txt
+.param LAMBDA=0.09u
+.include ../../../1_Schematics_and_Layout/pre_layout_schematic/inv.sp
+.param wpl=10
+
+Vdd vdd 0 1.8
+Vin in 0 pulse(0 1.8 1n 50p 50p 2n 4n)
+X0 in a vdd 0 inv wnl=5  wpl={wpl}
+X1 a  b vdd 0 inv wnl=5  wpl={wpl}
+X2 b  c vdd 0 inv wnl=20 wpl={4*wpl}
+X3 c  e vdd 0 inv wnl=20 wpl={4*wpl}
+
+.tran 1p 6n
+
+.control
+  echo "Wp (lambda)   Wp/Wn   tpHL (ps)   tpLH (ps)   average (ps)"
+  set havep = 0
+  set cross = none
+  foreach w 10 11 12 13 14 15 16 17
+    alterparam wpl=$w
+    reset
+    run
+    meas tran tphl trig v(a) val=0.9 rise=1 targ v(b) val=0.9 fall=1
+    meas tran tplh trig v(a) val=0.9 fall=1 targ v(b) val=0.9 rise=1
+    let r = $w/5
+    let hl = tphl*1e12
+    let lh = tplh*1e12
+    let av = (hl+lh)/2
+    echo "$w   $&r   $&hl   $&lh   $&av"
+    * crossover: where tpHL - tpLH changes sign, linear in the ratio
+    let dd = hl - lh
+    if $havep eq 1
+      let pd = $pdd
+      let pr = $pr
+      if pd*dd le 0
+        let x = pr + (r - pr)*pd/(pd - dd)
+        set cross = $&x
+      end
+    end
+    set pdd = $&dd
+    set pr = $&r
+    set havep = 1
+  end
+  echo "equal rise and fall delay at Wp/Wn = $cross"
+.endc
+.end

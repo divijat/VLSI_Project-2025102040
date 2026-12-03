@@ -1,0 +1,35 @@
+* ======================================================================
+* Q2 - Inverter switching threshold V_M against Wp/Wn (pre-layout).
+* Divijat Somani, 2025102040
+* Netlist: PRE-LAYOUT (schematic netlist, no layout parasitics).
+*
+* Wn = 5 lambda fixed, Wp swept 10..17 lambda (Wp/Wn = 2.0 .. 3.4). V_M is read
+* where Vout = Vin, using the helper node d = Vout - Vin.
+* Prints V_M for each ratio: V_M = VDD/2 = 0.9 V needs Wp/Wn of about 3.5.
+*
+* Run from this folder:  ngspice taskA1_vtc.cir
+* ======================================================================
+.include ../../../1_Schematics_and_Layout/pre_layout_schematic/models/TSMC_180nm.txt
+.param LAMBDA=0.09u
+.include ../../../1_Schematics_and_Layout/pre_layout_schematic/inv.sp
+.param wpl=10
+
+Vdd vdd 0 1.8
+Vin in  0 0
+X1 in out vdd 0 inv wnl=5 wpl={wpl}
+Bd  d 0 V = v(out) - v(in)
+
+.dc Vin 0 1.8 0.5m
+
+.control
+  echo "Wp (lambda)   Wp/Wn   V_M (V)"
+  foreach w 10 11 12 13 14 15 16 17
+    alterparam wpl=$w
+    reset
+    run
+    meas dc vm find v(in) when v(d)=0
+    let r = $w/5
+    echo "$w   $&r   $&vm"
+  end
+.endc
+.end

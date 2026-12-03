@@ -1,0 +1,55 @@
+* ======================================================================
+* Q2 - TSPC flip-flop waveform, q follows d (pre-layout). Report figure: flip-flop.
+* Divijat Somani, 2025102040
+* Netlist: PRE-LAYOUT (schematic netlist, no layout parasitics).
+*
+* 500 MHz clock and data, each through two unit inverters; q drives three unit
+* inverters (its load in the adder). Final flip-flop sizing (defaults in dff_tspc.sp).
+* Prints t_cq on the edges at 12 ns (q rises) and 14 ns (q falls) and plots
+* clk, d and q stacked.
+*
+* Run from this folder:  ngspice wave_dff.cir
+* ======================================================================
+.include ../../../1_Schematics_and_Layout/pre_layout_schematic/models/TSMC_180nm.txt
+.param SUPPLY = 1.8
+.param LAMBDA = 0.09u
+.include ../../../1_Schematics_and_Layout/pre_layout_schematic/inv.sp
+.include ../../../1_Schematics_and_Layout/pre_layout_schematic/dff_tspc.sp
+
+VDDF vddf 0 1.8
+VDDC vddc 0 1.8
+VDDL vddl 0 1.8
+* 500 MHz clock, rising edges at 2, 4, 6 ... ns, through two unit inverters
+Vclk clk_ideal 0 PULSE(0 1.8 2n 50p 50p 0.95n 2n)
+XCB1 clk_ideal clk_n vddc 0 inv wnl=5 wpl=13
+XCB2 clk_n     clk   vddc 0 inv wnl=5 wpl=13
+* data changes 0.7 ns before an edge:  1 at 3.3 ns, 0 at 7.3, 1 at 11.3,
+* 0 at 13.3, 1 at 15.3
+Vin d 0 PWL(0 0 3.3n 0 3.35n 1.8 7.3n 1.8 7.35n 0 11.3n 0 11.35n 1.8
++ 13.3n 1.8 13.35n 0 15.3n 0 15.35n 1.8 20n 1.8)
+* the flip-flop with its final sizing (the defaults in dff_tspc.sp)
+X1 d clk q vddf 0 dff_tspc
+* q drives three unit gate inputs, as in the adder
+XL1 q nc1 vddl 0 inv wnl=5 wpl=13
+XL2 q nc2 vddl 0 inv wnl=5 wpl=13
+XL3 q nc3 vddl 0 inv wnl=5 wpl=13
+
+.tran 2p 20n
+
+.control
+  run
+  * clock-to-q on the edge at 12 ns (q rises) and 14 ns (q falls)
+  meas tran tcq_rise TRIG v(clk) VAL=0.9 RISE=1 TD=11.5n TARG v(q) VAL=0.9 RISE=1 TD=11.5n
+  meas tran tcq_fall TRIG v(clk) VAL=0.9 RISE=1 TD=13.5n TARG v(q) VAL=0.9 FALL=1 TD=13.5n
+  let r = tcq_rise*1e12
+  let f = tcq_fall*1e12
+  echo "tcq rise (edge at 12 ns) = $&r ps"
+  echo "tcq fall (edge at 14 ns) = $&f ps"
+  * stacked: q at 0, d raised by 2.2 V, clk raised by 4.4 V
+  let q_  = v(q)
+  let d_  = v(d) + 2.2
+  let clk_ = v(clk) + 4.4
+  set curplottitle="DivijatSomani-2025102040-Q2-DFF"
+  plot clk_ d_ q_ xlabel "time (ns)" ylabel "V (stacked, 2.2 V apart)"
+.endc
+.end

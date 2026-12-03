@@ -1,0 +1,29 @@
+* ======================================================================
+* Q2 - Inverter DC transfer curve (pre-layout). Report figure: inverter VTC.
+* Divijat Somani, 2025102040
+* Netlist: PRE-LAYOUT (schematic netlist, no layout parasitics).
+*
+* Unit inverter, Wn = 5 lambda, Wp = 13 lambda (Wp/Wn = 2.6), Vin swept 0 to 1.8 V.
+* Prints the switching threshold V_M (where Vout = Vin) and plots Vout and Vin.
+*
+* Run from this folder:  ngspice wave_taskA.cir
+* ======================================================================
+.include ../../../1_Schematics_and_Layout/pre_layout_schematic/models/TSMC_180nm.txt
+.param LAMBDA=0.09u
+.include ../../../1_Schematics_and_Layout/pre_layout_schematic/inv.sp
+
+Vdd vdd 0 1.8
+Vin in  0 0
+X1 in out vdd 0 inv wnl=5 wpl=13
+Bd  d 0 V = v(out) - v(in)
+
+.dc Vin 0 1.8 0.5m
+
+.control
+  run
+  meas dc vm find v(in) when v(d)=0
+  echo "V_M at Wp/Wn = 2.6 : $&vm V"
+  set curplottitle="DivijatSomani-2025102040-Q2-TaskA-VTC"
+  plot v(out) v(in) xlabel "Vin (V)" ylabel "V"
+.endc
+.end

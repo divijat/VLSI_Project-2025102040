@@ -1,0 +1,43 @@
+* ======================================================================
+* Q2 - Input capacitance of the 20/10 lambda load inverter (pre-layout).
+* Divijat Somani, 2025102040
+* Netlist: PRE-LAYOUT (schematic netlist, no layout parasitics).
+*
+* Large signal: a slow 100 ns ramp 0 -> 1.8 V and back with the output free to
+* switch; C = |charge from the source| / 1.8 V. This includes the Miller effect,
+* so it is what a driving gate sees. Prints 7.58 fF (the standard load C_load).
+* Small signal: AC at 1 MHz with the input biased at 0 V and at 1.8 V; no Miller
+* swing, so lower.
+*
+* Run from this folder:  ngspice taskA3_loadcap.cir
+* ======================================================================
+.include ../../../1_Schematics_and_Layout/pre_layout_schematic/models/TSMC_180nm.txt
+.param LAMBDA=0.09u
+.include ../../../1_Schematics_and_Layout/pre_layout_schematic/inv.sp
+Vdd vdd 0 1.8
+Vin in 0 dc 0 ac 1 pwl(0 0 1n 0 101n 1.8 111n 1.8 211n 0 221n 0)
+XL in out vdd 0 inv wnl=10 wpl=20
+
+.tran 0.1n 221n
+
+.control
+  run
+  meas tran qup integ i(vin) from=1n   to=101n
+  meas tran qdn integ i(vin) from=111n to=211n
+  let cup = abs(qup)/1.8*1e15
+  let cdn = abs(qdn)/1.8*1e15
+  echo "C_load (large signal): input rising $&cup fF, input falling $&cdn fF"
+  set curplottitle="DivijatSomani-2025102040-Q2-TaskA-LoadCap"
+  plot v(in) v(out)
+
+  * small-signal check at 1 MHz, input biased at 0 V and at 1.8 V
+  alter vin dc=0
+  ac lin 1 1meg 1meg
+  let c0 = abs(imag(i(vin)))/(2*pi*1e6)*1e15
+  echo "C_in (small signal, Vin = 0 V): $&c0 fF"
+  alter vin dc=1.8
+  ac lin 1 1meg 1meg
+  let c18 = abs(imag(i(vin)))/(2*pi*1e6)*1e15
+  echo "C_in (small signal, Vin = 1.8 V): $&c18 fF"
+.endc
+.end

@@ -1,0 +1,155 @@
+* ======================================================================
+* Q4 - CLA core function waveform (pre-layout). Report figures: core sum and core bits.
+* Divijat Somani, 2025102040
+* Netlist: PRE-LAYOUT (schematic netlist, no layout parasitics).
+*
+* Eight input vectors, 3 ns each, inputs through two unit inverters, every output
+* driving one 20/10 lambda load inverter. Plot 1: expected A+B+cin and the sum read
+* from s0..s3, cout. Plot 2: the output bits stacked.
+*
+* Vectors:
+*   vector   A   B  cin   A+B+cin   applied from
+*      0     0   0   0        0        0.00 ns
+*      1     5   3   0        8        3.00 ns
+*      2    15   1   0       16        6.00 ns
+*      3     7   8   1       16        9.00 ns
+*      4     9   6   0       15       12.00 ns
+*      5    15  15   1       31       15.00 ns
+*      6    10   5   1       16       18.00 ns
+*      7     3  12   0       15       21.00 ns
+*
+* Run from this folder:  ngspice wave_core.cir
+* ======================================================================
+.include ../../../1_Schematics_and_Layout/pre_layout_schematic/models/TSMC_180nm.txt
+.param SUPPLY = 1.8
+.param LAMBDA = 0.09u
+.include ../../../1_Schematics_and_Layout/pre_layout_schematic/inv.sp
+.include ../../../1_Schematics_and_Layout/pre_layout_schematic/lib_gates.sp
+.include ../../../1_Schematics_and_Layout/pre_layout_schematic/cla4_core.sp
+
+Vdd  vdd  0 1.8
+Vddi vddi 0 1.8
+Vddl vddl 0 1.8
+* input sources, each through two unit inverters for a realistic slope
+Va0 a0_i 0 PWL(0 0.0
++ 3.000n 0.0
++ 3.050n 1.8
++ 18.000n 1.8
++ 18.050n 0.0
++ 21.000n 0.0
++ 21.050n 1.8)
+Va1 a1_i 0 PWL(0 0.0
++ 6.000n 0.0
++ 6.050n 1.8
++ 12.000n 1.8
++ 12.050n 0.0
++ 15.000n 0.0
++ 15.050n 1.8)
+Va2 a2_i 0 PWL(0 0.0
++ 3.000n 0.0
++ 3.050n 1.8
++ 12.000n 1.8
++ 12.050n 0.0
++ 15.000n 0.0
++ 15.050n 1.8
++ 18.000n 1.8
++ 18.050n 0.0)
+Va3 a3_i 0 PWL(0 0.0
++ 6.000n 0.0
++ 6.050n 1.8
++ 9.000n 1.8
++ 9.050n 0.0
++ 12.000n 0.0
++ 12.050n 1.8
++ 21.000n 1.8
++ 21.050n 0.0)
+Vb0 b0_i 0 PWL(0 0.0
++ 3.000n 0.0
++ 3.050n 1.8
++ 9.000n 1.8
++ 9.050n 0.0
++ 15.000n 0.0
++ 15.050n 1.8
++ 21.000n 1.8
++ 21.050n 0.0)
+Vb1 b1_i 0 PWL(0 0.0
++ 3.000n 0.0
++ 3.050n 1.8
++ 6.000n 1.8
++ 6.050n 0.0
++ 12.000n 0.0
++ 12.050n 1.8
++ 18.000n 1.8
++ 18.050n 0.0)
+Vb2 b2_i 0 PWL(0 0.0
++ 12.000n 0.0
++ 12.050n 1.8)
+Vb3 b3_i 0 PWL(0 0.0
++ 9.000n 0.0
++ 9.050n 1.8
++ 12.000n 1.8
++ 12.050n 0.0
++ 15.000n 0.0
++ 15.050n 1.8
++ 18.000n 1.8
++ 18.050n 0.0
++ 21.000n 0.0
++ 21.050n 1.8)
+Vcin cin_i 0 PWL(0 0.0
++ 9.000n 0.0
++ 9.050n 1.8
++ 12.000n 1.8
++ 12.050n 0.0
++ 15.000n 0.0
++ 15.050n 1.8
++ 21.000n 1.8
++ 21.050n 0.0)
+XB1a0 a0_i a0_x vddi 0 inv wnl=5 wpl=13
+XB2a0 a0_x a0   vddi 0 inv wnl=5 wpl=13
+XB1a1 a1_i a1_x vddi 0 inv wnl=5 wpl=13
+XB2a1 a1_x a1   vddi 0 inv wnl=5 wpl=13
+XB1a2 a2_i a2_x vddi 0 inv wnl=5 wpl=13
+XB2a2 a2_x a2   vddi 0 inv wnl=5 wpl=13
+XB1a3 a3_i a3_x vddi 0 inv wnl=5 wpl=13
+XB2a3 a3_x a3   vddi 0 inv wnl=5 wpl=13
+XB1b0 b0_i b0_x vddi 0 inv wnl=5 wpl=13
+XB2b0 b0_x b0   vddi 0 inv wnl=5 wpl=13
+XB1b1 b1_i b1_x vddi 0 inv wnl=5 wpl=13
+XB2b1 b1_x b1   vddi 0 inv wnl=5 wpl=13
+XB1b2 b2_i b2_x vddi 0 inv wnl=5 wpl=13
+XB2b2 b2_x b2   vddi 0 inv wnl=5 wpl=13
+XB1b3 b3_i b3_x vddi 0 inv wnl=5 wpl=13
+XB2b3 b3_x b3   vddi 0 inv wnl=5 wpl=13
+XB1cin cin_i cin_x vddi 0 inv wnl=5 wpl=13
+XB2cin cin_x cin   vddi 0 inv wnl=5 wpl=13
+X1 a0 a1 a2 a3 b0 b1 b2 b3 cin s0 s1 s2 s3 cout cout_n vdd 0 cla4_core
+* every output drives one 20/10 load inverter
+XLs0 s0 ncs0 vddl 0 inv wnl=10 wpl=20
+XLs1 s1 ncs1 vddl 0 inv wnl=10 wpl=20
+XLs2 s2 ncs2 vddl 0 inv wnl=10 wpl=20
+XLs3 s3 ncs3 vddl 0 inv wnl=10 wpl=20
+XLcout cout nccout vddl 0 inv wnl=10 wpl=20
+
+.tran 2p 24n
+
+.control
+  run
+  * plot 1: the inputs and the result as numbers.  "expected" is A+B+cin
+  * computed from the input voltages; "sum" is read back from s0..s3, cout.
+  let A = (1*v(a0) + 2*v(a1) + 4*v(a2) + 8*v(a3))/1.8
+  let B = (1*v(b0) + 2*v(b1) + 4*v(b2) + 8*v(b3))/1.8
+  let C = v(cin)/1.8
+  let expected = A + B + C
+  let sum = (1*v(s0) + 2*v(s1) + 4*v(s2) + 8*v(s3) + 16*v(cout))/1.8
+  set curplottitle="DivijatSomani-2025102040-Q4-CoreSum"
+  plot expected sum xlabel "time (ns)" ylabel "decimal value"
+  * plot 2: the output bits, stacked 2.2 V apart (s0 at the bottom)
+  let s0_ = v(s0)
+  let s1_ = v(s1) + 2.2
+  let s2_ = v(s2) + 4.4
+  let s3_ = v(s3) + 6.6
+  let cout_ = v(cout) + 8.8
+  set curplottitle="DivijatSomani-2025102040-Q4-CoreBits"
+  plot cout_ s3_ s2_ s1_ s0_ xlabel "time (ns)" ylabel "V (stacked, 2.2 V apart)"
+.endc
+.end

@@ -1,0 +1,407 @@
+* ======================================================================
+* Q6/Q10 - Full registered circuit at its maximum clock, 994 MHz (post-layout, extracted layout cla4_full_ts).
+* Divijat Somani, 2025102040
+* Netlist: POST-LAYOUT (extracted from the Magic layout, with its parasitic capacitances).
+*
+* T = 1006.25 ps. 42 vectors: the 32 of the 500 MHz check plus the worst
+* transitions of the 4,608-transition sweep, each as a pair of consecutive
+* vectors that differ only in a1 (so the core sees exactly that transition).
+* The maximum clock is the shortest period at which every vector is correct;
+* it was found by halving the interval between a failing and a passing period
+* down to 3.1 ps. Prints each vector's result and: correct: 42 / 42.
+*
+* Run from this folder:  ngspice max_clock_post.cir
+* ======================================================================
+.include ../../../1_Schematics_and_Layout/pre_layout_schematic/models/TSMC_180nm.txt
+.param SUPPLY = 1.8
+.param LAMBDA = 0.09u
+.include ../../../1_Schematics_and_Layout/pre_layout_schematic/inv.sp
+.include ../../../1_Schematics_and_Layout/post_layout_netlist/cla4_full_ts_post.sp
+Vdd vdd 0 1.8
+VddL vddl 0 1.8
+* inputs change at mid-cycle (k*T + T/2), so the clock buffer delay cannot
+* make a data edge arrive together with a clock edge
+Va0 a0_i 0 PWL(0.000000e+00 0.000 1.509375e-09 0.000 1.539375e-09 1.800 2.515625e-09 1.800 2.545625e-09 0.000 3.521875e-09 0.000 3.551875e-09 1.800 4.528125e-09 1.800 4.558125e-09 0.000 5.534375e-09 0.000 5.564375e-09 1.800 6.540625e-09 1.800 6.570625e-09 0.000 7.546875e-09 0.000 7.576875e-09 1.800 1.157187e-08 1.800 1.160187e-08 0.000 1.257812e-08 0.000 1.260812e-08 1.800 1.459062e-08 1.800 1.462062e-08 0.000 1.559688e-08 0.000 1.562688e-08 1.800 1.760937e-08 1.800 1.763938e-08 0.000 1.962187e-08 0.000 1.965187e-08 1.800 2.062812e-08 1.800 2.065812e-08 0.000 2.364687e-08 0.000 2.367688e-08 1.800 2.465312e-08 1.800 2.468313e-08 0.000 2.565937e-08 0.000 2.568937e-08 1.800 2.968438e-08 1.800 2.971438e-08 0.000 3.270312e-08 0.000 3.273312e-08 1.800 4.628750e-08 1.800)
+Va1 a1_i 0 PWL(0.000000e+00 0.000 1.509375e-09 0.000 1.539375e-09 1.800 2.515625e-09 1.800 2.545625e-09 0.000 3.521875e-09 0.000 3.551875e-09 1.800 4.528125e-09 1.800 4.558125e-09 0.000 5.534375e-09 0.000 5.564375e-09 1.800 6.540625e-09 1.800 6.570625e-09 0.000 7.546875e-09 0.000 7.576875e-09 1.800 9.559375e-09 1.800 9.589375e-09 0.000 1.056562e-08 0.000 1.059562e-08 1.800 1.157187e-08 1.800 1.160187e-08 0.000 1.257812e-08 0.000 1.260812e-08 1.800 1.358437e-08 1.800 1.361437e-08 0.000 1.459062e-08 0.000 1.462062e-08 1.800 1.861562e-08 1.800 1.864562e-08 0.000 2.264063e-08 0.000 2.267063e-08 1.800 2.465312e-08 1.800 2.468313e-08 0.000 2.767187e-08 0.000 2.770187e-08 1.800 2.968438e-08 1.800 2.971438e-08 0.000 3.169687e-08 0.000 3.172687e-08 1.800 3.370937e-08 1.800 3.373937e-08 0.000 3.572187e-08 0.000 3.575187e-08 1.800 3.773437e-08 1.800 3.776437e-08 0.000 3.874062e-08 0.000 3.877062e-08 1.800 3.974687e-08 1.800 3.977687e-08 0.000 4.175937e-08 0.000 4.178937e-08 1.800 4.628750e-08 1.800)
+Va2 a2_i 0 PWL(0.000000e+00 0.000 1.509375e-09 0.000 1.539375e-09 1.800 2.515625e-09 1.800 2.545625e-09 0.000 3.521875e-09 0.000 3.551875e-09 1.800 4.528125e-09 1.800 4.558125e-09 0.000 5.534375e-09 0.000 5.564375e-09 1.800 6.540625e-09 1.800 6.570625e-09 0.000 7.546875e-09 0.000 7.576875e-09 1.800 9.559375e-09 1.800 9.589375e-09 0.000 1.056562e-08 0.000 1.059562e-08 1.800 1.157187e-08 1.800 1.160187e-08 0.000 1.257812e-08 0.000 1.260812e-08 1.800 1.459062e-08 1.800 1.462062e-08 0.000 1.760937e-08 0.000 1.763938e-08 1.800 2.364687e-08 1.800 2.367688e-08 0.000 2.666562e-08 0.000 2.669562e-08 1.800 2.767187e-08 1.800 2.770187e-08 0.000 2.867813e-08 0.000 2.870813e-08 1.800 2.968438e-08 1.800 2.971438e-08 0.000 3.069062e-08 0.000 3.072062e-08 1.800 3.169687e-08 1.800 3.172687e-08 0.000 3.672812e-08 0.000 3.675812e-08 1.800 3.874062e-08 1.800 3.877062e-08 0.000 4.075312e-08 0.000 4.078312e-08 1.800 4.628750e-08 1.800)
+Va3 a3_i 0 PWL(0.000000e+00 0.000 1.509375e-09 0.000 1.539375e-09 1.800 2.515625e-09 1.800 2.545625e-09 0.000 3.521875e-09 0.000 3.551875e-09 1.800 4.528125e-09 1.800 4.558125e-09 0.000 5.534375e-09 0.000 5.564375e-09 1.800 6.540625e-09 1.800 6.570625e-09 0.000 7.546875e-09 0.000 7.576875e-09 1.800 9.559375e-09 1.800 9.589375e-09 0.000 1.157187e-08 0.000 1.160187e-08 1.800 1.358437e-08 1.800 1.361437e-08 0.000 1.459062e-08 0.000 1.462062e-08 1.800 1.559688e-08 1.800 1.562688e-08 0.000 1.660312e-08 0.000 1.663313e-08 1.800 1.760937e-08 1.800 1.763938e-08 0.000 2.264063e-08 0.000 2.267063e-08 1.800 2.465312e-08 1.800 2.468313e-08 0.000 2.565937e-08 0.000 2.568937e-08 1.800 2.767187e-08 1.800 2.770187e-08 0.000 2.867813e-08 0.000 2.870813e-08 1.800 2.968438e-08 1.800 2.971438e-08 0.000 3.270312e-08 0.000 3.273312e-08 1.800 3.471562e-08 1.800 3.474562e-08 0.000 4.628750e-08 0.000)
+Vb0 b0_i 0 PWL(0.000000e+00 0.000 2.515625e-09 0.000 2.545625e-09 1.800 4.528125e-09 1.800 4.558125e-09 0.000 6.540625e-09 0.000 6.570625e-09 1.800 1.056562e-08 1.800 1.059562e-08 0.000 1.157187e-08 0.000 1.160187e-08 1.800 1.358437e-08 1.800 1.361437e-08 0.000 1.459062e-08 0.000 1.462062e-08 1.800 1.559688e-08 1.800 1.562688e-08 0.000 1.760937e-08 0.000 1.763938e-08 1.800 1.962187e-08 1.800 1.965187e-08 0.000 2.364687e-08 0.000 2.367688e-08 1.800 2.565937e-08 1.800 2.568937e-08 0.000 3.069062e-08 0.000 3.072062e-08 1.800 3.169687e-08 1.800 3.172687e-08 0.000 3.270312e-08 0.000 3.273312e-08 1.800 4.628750e-08 1.800)
+Vb1 b1_i 0 PWL(0.000000e+00 0.000 2.515625e-09 0.000 2.545625e-09 1.800 4.528125e-09 1.800 4.558125e-09 0.000 6.540625e-09 0.000 6.570625e-09 1.800 8.553125e-09 1.800 8.583125e-09 0.000 9.559375e-09 0.000 9.589375e-09 1.800 1.056562e-08 1.800 1.059562e-08 0.000 1.157187e-08 0.000 1.160187e-08 1.800 1.459062e-08 1.800 1.462062e-08 0.000 1.660312e-08 0.000 1.663313e-08 1.800 1.962187e-08 1.800 1.965187e-08 0.000 2.062812e-08 0.000 2.065812e-08 1.800 2.565937e-08 1.800 2.568937e-08 0.000 2.767187e-08 0.000 2.770187e-08 1.800 2.968438e-08 1.800 2.971438e-08 0.000 4.628750e-08 0.000)
+Vb2 b2_i 0 PWL(0.000000e+00 0.000 2.515625e-09 0.000 2.545625e-09 1.800 4.528125e-09 1.800 4.558125e-09 0.000 6.540625e-09 0.000 6.570625e-09 1.800 8.553125e-09 1.800 8.583125e-09 0.000 9.559375e-09 0.000 9.589375e-09 1.800 1.056562e-08 1.800 1.059562e-08 0.000 1.157187e-08 0.000 1.160187e-08 1.800 1.358437e-08 1.800 1.361437e-08 0.000 1.459062e-08 0.000 1.462062e-08 1.800 1.760937e-08 1.800 1.763938e-08 0.000 1.861562e-08 0.000 1.864562e-08 1.800 2.163438e-08 1.800 2.166438e-08 0.000 2.465312e-08 0.000 2.468313e-08 1.800 2.666562e-08 1.800 2.669562e-08 0.000 2.767187e-08 0.000 2.770187e-08 1.800 2.867813e-08 1.800 2.870813e-08 0.000 2.968438e-08 0.000 2.971438e-08 1.800 3.672812e-08 1.800 3.675812e-08 0.000 3.874062e-08 0.000 3.877062e-08 1.800 4.075312e-08 1.800 4.078312e-08 0.000 4.628750e-08 0.000)
+Vb3 b3_i 0 PWL(0.000000e+00 0.000 2.515625e-09 0.000 2.545625e-09 1.800 4.528125e-09 1.800 4.558125e-09 0.000 6.540625e-09 0.000 6.570625e-09 1.800 8.553125e-09 1.800 8.583125e-09 0.000 9.559375e-09 0.000 9.589375e-09 1.800 1.157187e-08 1.800 1.160187e-08 0.000 1.257812e-08 0.000 1.260812e-08 1.800 1.459062e-08 1.800 1.462062e-08 0.000 1.559688e-08 0.000 1.562688e-08 1.800 1.660312e-08 1.800 1.663313e-08 0.000 1.962187e-08 0.000 1.965187e-08 1.800 2.062812e-08 1.800 2.065812e-08 0.000 2.163438e-08 0.000 2.166438e-08 1.800 2.264063e-08 1.800 2.267063e-08 0.000 2.364687e-08 0.000 2.367688e-08 1.800 2.465312e-08 1.800 2.468313e-08 0.000 2.666562e-08 0.000 2.669562e-08 1.800 2.767187e-08 1.800 2.770187e-08 0.000 2.867813e-08 0.000 2.870813e-08 1.800 3.069062e-08 1.800 3.072062e-08 0.000 3.471562e-08 0.000 3.474562e-08 1.800 4.628750e-08 1.800)
+Vcin cin_i 0 PWL(0.000000e+00 0.000 4.528125e-09 0.000 4.558125e-09 1.800 8.553125e-09 1.800 8.583125e-09 0.000 1.157187e-08 0.000 1.160187e-08 1.800 1.459062e-08 1.800 1.462062e-08 0.000 1.559688e-08 0.000 1.562688e-08 1.800 1.660312e-08 1.800 1.663313e-08 0.000 1.962187e-08 0.000 1.965187e-08 1.800 2.062812e-08 1.800 2.065812e-08 0.000 2.163438e-08 0.000 2.166438e-08 1.800 2.264063e-08 1.800 2.267063e-08 0.000 2.364687e-08 0.000 2.367688e-08 1.800 2.465312e-08 1.800 2.468313e-08 0.000 2.565937e-08 0.000 2.568937e-08 1.800 2.867813e-08 1.800 2.870813e-08 0.000 3.270312e-08 0.000 3.273312e-08 1.800 3.471562e-08 1.800 3.474562e-08 0.000 3.672812e-08 0.000 3.675812e-08 1.800 4.075312e-08 1.800 4.078312e-08 0.000 4.628750e-08 0.000)
+* every input reaches the circuit through two unit inverters
+XB1a0 a0_i a0_x vdd 0 inv wnl=5 wpl=13
+XB2a0 a0_x a0   vdd 0 inv wnl=5 wpl=13
+XB1a1 a1_i a1_x vdd 0 inv wnl=5 wpl=13
+XB2a1 a1_x a1   vdd 0 inv wnl=5 wpl=13
+XB1a2 a2_i a2_x vdd 0 inv wnl=5 wpl=13
+XB2a2 a2_x a2   vdd 0 inv wnl=5 wpl=13
+XB1a3 a3_i a3_x vdd 0 inv wnl=5 wpl=13
+XB2a3 a3_x a3   vdd 0 inv wnl=5 wpl=13
+XB1b0 b0_i b0_x vdd 0 inv wnl=5 wpl=13
+XB2b0 b0_x b0   vdd 0 inv wnl=5 wpl=13
+XB1b1 b1_i b1_x vdd 0 inv wnl=5 wpl=13
+XB2b1 b1_x b1   vdd 0 inv wnl=5 wpl=13
+XB1b2 b2_i b2_x vdd 0 inv wnl=5 wpl=13
+XB2b2 b2_x b2   vdd 0 inv wnl=5 wpl=13
+XB1b3 b3_i b3_x vdd 0 inv wnl=5 wpl=13
+XB2b3 b3_x b3   vdd 0 inv wnl=5 wpl=13
+XB1cin cin_i cin_x vdd 0 inv wnl=5 wpl=13
+XB2cin cin_x cin   vdd 0 inv wnl=5 wpl=13
+* clock: rising edge at every multiple of T
+Vclk clk 0 PWL(0.000000e+00 0.000 1.006250e-09 0.000 1.036250e-09 1.800 1.509375e-09 1.800 1.539375e-09 0.000 2.012500e-09 0.000 2.042500e-09 1.800 2.515625e-09 1.800 2.545625e-09 0.000 3.018750e-09 0.000 3.048750e-09 1.800 3.521875e-09 1.800 3.551875e-09 0.000 4.025000e-09 0.000 4.055000e-09 1.800 4.528125e-09 1.800 4.558125e-09 0.000 5.031250e-09 0.000 5.061250e-09 1.800 5.534375e-09 1.800 5.564375e-09 0.000 6.037500e-09 0.000 6.067500e-09 1.800 6.540625e-09 1.800 6.570625e-09 0.000 7.043750e-09 0.000 7.073750e-09 1.800 7.546875e-09 1.800 7.576875e-09 0.000 8.050000e-09 0.000 8.080000e-09 1.800 8.553125e-09 1.800 8.583125e-09 0.000 9.056250e-09 0.000 9.086250e-09 1.800 9.559375e-09 1.800 9.589375e-09 0.000 1.006250e-08 0.000 1.009250e-08 1.800 1.056562e-08 1.800 1.059562e-08 0.000 1.106875e-08 0.000 1.109875e-08 1.800 1.157187e-08 1.800 1.160187e-08 0.000 1.207500e-08 0.000 1.210500e-08 1.800 1.257812e-08 1.800 1.260812e-08 0.000 1.308125e-08 0.000 1.311125e-08 1.800 1.358437e-08 1.800 1.361437e-08 0.000 1.408750e-08 0.000 1.411750e-08 1.800 1.459062e-08 1.800 1.462062e-08 0.000 1.509375e-08 0.000 1.512375e-08 1.800 1.559688e-08 1.800 1.562688e-08 0.000 1.610000e-08 0.000 1.613000e-08 1.800 1.660312e-08 1.800 1.663313e-08 0.000 1.710625e-08 0.000 1.713625e-08 1.800 1.760937e-08 1.800 1.763938e-08 0.000 1.811250e-08 0.000 1.814250e-08 1.800 1.861562e-08 1.800 1.864562e-08 0.000 1.911875e-08 0.000 1.914875e-08 1.800 1.962187e-08 1.800 1.965187e-08 0.000 2.012500e-08 0.000 2.015500e-08 1.800 2.062812e-08 1.800 2.065812e-08 0.000 2.113125e-08 0.000 2.116125e-08 1.800 2.163438e-08 1.800 2.166438e-08 0.000 2.213750e-08 0.000 2.216750e-08 1.800 2.264063e-08 1.800 2.267063e-08 0.000 2.314375e-08 0.000 2.317375e-08 1.800 2.364687e-08 1.800 2.367688e-08 0.000 2.415000e-08 0.000 2.418000e-08 1.800 2.465312e-08 1.800 2.468313e-08 0.000 2.515625e-08 0.000 2.518625e-08 1.800 2.565937e-08 1.800 2.568937e-08 0.000 2.616250e-08 0.000 2.619250e-08 1.800 2.666562e-08 1.800 2.669562e-08 0.000 2.716875e-08 0.000 2.719875e-08 1.800 2.767187e-08 1.800 2.770187e-08 0.000 2.817500e-08 0.000 2.820500e-08 1.800 2.867813e-08 1.800 2.870813e-08 0.000 2.918125e-08 0.000 2.921125e-08 1.800 2.968438e-08 1.800 2.971438e-08 0.000 3.018750e-08 0.000 3.021750e-08 1.800 3.069062e-08 1.800 3.072062e-08 0.000 3.119375e-08 0.000 3.122375e-08 1.800 3.169687e-08 1.800 3.172687e-08 0.000 3.220000e-08 0.000 3.223000e-08 1.800 3.270312e-08 1.800 3.273312e-08 0.000 3.320625e-08 0.000 3.323625e-08 1.800 3.370937e-08 1.800 3.373937e-08 0.000 3.421250e-08 0.000 3.424250e-08 1.800 3.471562e-08 1.800 3.474562e-08 0.000 3.521875e-08 0.000 3.524875e-08 1.800 3.572187e-08 1.800 3.575187e-08 0.000 3.622500e-08 0.000 3.625500e-08 1.800 3.672812e-08 1.800 3.675812e-08 0.000 3.723125e-08 0.000 3.726125e-08 1.800 3.773437e-08 1.800 3.776437e-08 0.000 3.823750e-08 0.000 3.826750e-08 1.800 3.874062e-08 1.800 3.877062e-08 0.000 3.924375e-08 0.000 3.927375e-08 1.800 3.974687e-08 1.800 3.977687e-08 0.000 4.025000e-08 0.000 4.028000e-08 1.800 4.075312e-08 1.800 4.078312e-08 0.000 4.125625e-08 0.000 4.128625e-08 1.800 4.175937e-08 1.800 4.178937e-08 0.000 4.226250e-08 0.000 4.229250e-08 1.800 4.276562e-08 1.800 4.279562e-08 0.000 4.326875e-08 0.000 4.329875e-08 1.800 4.377187e-08 1.800 4.380187e-08 0.000 4.427500e-08 0.000 4.430500e-08 1.800 4.477812e-08 1.800 4.480812e-08 0.000 4.528125e-08 0.000 4.531125e-08 1.800 4.578437e-08 1.800 4.581437e-08 0.000 4.628750e-08 0.000 4.631750e-08 1.800 4.679062e-08 1.800 4.682062e-08 0.000)
+X1 a0 a1 a2 a3 b0 b1 b2 b3 cin clk sq0 sq1 sq2 sq3 coutq vdd 0 cla4_full_ts_post
+* every registered output drives one 20/10 lambda load inverter
+XLsq0 sq0 ncsq0 vddl 0 inv wnl=10 wpl=20
+XLsq1 sq1 ncsq1 vddl 0 inv wnl=10 wpl=20
+XLsq2 sq2 ncsq2 vddl 0 inv wnl=10 wpl=20
+XLsq3 sq3 ncsq3 vddl 0 inv wnl=10 wpl=20
+XLcoutq coutq nccoutq vddl 0 inv wnl=10 wpl=20
+.save v(sq0) v(sq1) v(sq2) v(sq3) v(coutq)
+.tran 5.0312e-12 4.729375e-08
+
+.control
+  run
+  * vector k is read two clock edges after it is applied, late in the cycle;
+  * a bit is correct if it is above 1.62 V (1) or below 0.18 V (0)
+  let ok = 0
+  meas tran sq0_0 FIND v(sq0) AT=2.86781250e-09
+  meas tran sq1_0 FIND v(sq1) AT=2.86781250e-09
+  meas tran sq2_0 FIND v(sq2) AT=2.86781250e-09
+  meas tran sq3_0 FIND v(sq3) AT=2.86781250e-09
+  meas tran coutq_0 FIND v(coutq) AT=2.86781250e-09
+  let okk = (sq0_0 lt 0.18) and (sq1_0 lt 0.18) and (sq2_0 lt 0.18) and (sq3_0 lt 0.18) and (coutq_0 lt 0.18)
+  let ok = ok + okk
+  echo "vector 0: 0 + 0 + 0 = 0   correct = $&okk"
+  meas tran sq0_1 FIND v(sq0) AT=3.87406250e-09
+  meas tran sq1_1 FIND v(sq1) AT=3.87406250e-09
+  meas tran sq2_1 FIND v(sq2) AT=3.87406250e-09
+  meas tran sq3_1 FIND v(sq3) AT=3.87406250e-09
+  meas tran coutq_1 FIND v(coutq) AT=3.87406250e-09
+  let okk = (sq0_1 gt 1.62) and (sq1_1 gt 1.62) and (sq2_1 gt 1.62) and (sq3_1 gt 1.62) and (coutq_1 lt 0.18)
+  let ok = ok + okk
+  echo "vector 1: 15 + 0 + 0 = 15   correct = $&okk"
+  meas tran sq0_2 FIND v(sq0) AT=4.88031250e-09
+  meas tran sq1_2 FIND v(sq1) AT=4.88031250e-09
+  meas tran sq2_2 FIND v(sq2) AT=4.88031250e-09
+  meas tran sq3_2 FIND v(sq3) AT=4.88031250e-09
+  meas tran coutq_2 FIND v(coutq) AT=4.88031250e-09
+  let okk = (sq0_2 gt 1.62) and (sq1_2 gt 1.62) and (sq2_2 gt 1.62) and (sq3_2 gt 1.62) and (coutq_2 lt 0.18)
+  let ok = ok + okk
+  echo "vector 2: 0 + 15 + 0 = 15   correct = $&okk"
+  meas tran sq0_3 FIND v(sq0) AT=5.88656250e-09
+  meas tran sq1_3 FIND v(sq1) AT=5.88656250e-09
+  meas tran sq2_3 FIND v(sq2) AT=5.88656250e-09
+  meas tran sq3_3 FIND v(sq3) AT=5.88656250e-09
+  meas tran coutq_3 FIND v(coutq) AT=5.88656250e-09
+  let okk = (sq0_3 lt 0.18) and (sq1_3 gt 1.62) and (sq2_3 gt 1.62) and (sq3_3 gt 1.62) and (coutq_3 gt 1.62)
+  let ok = ok + okk
+  echo "vector 3: 15 + 15 + 0 = 30   correct = $&okk"
+  meas tran sq0_4 FIND v(sq0) AT=6.89281250e-09
+  meas tran sq1_4 FIND v(sq1) AT=6.89281250e-09
+  meas tran sq2_4 FIND v(sq2) AT=6.89281250e-09
+  meas tran sq3_4 FIND v(sq3) AT=6.89281250e-09
+  meas tran coutq_4 FIND v(coutq) AT=6.89281250e-09
+  let okk = (sq0_4 gt 1.62) and (sq1_4 lt 0.18) and (sq2_4 lt 0.18) and (sq3_4 lt 0.18) and (coutq_4 lt 0.18)
+  let ok = ok + okk
+  echo "vector 4: 0 + 0 + 1 = 1   correct = $&okk"
+  meas tran sq0_5 FIND v(sq0) AT=7.89906250e-09
+  meas tran sq1_5 FIND v(sq1) AT=7.89906250e-09
+  meas tran sq2_5 FIND v(sq2) AT=7.89906250e-09
+  meas tran sq3_5 FIND v(sq3) AT=7.89906250e-09
+  meas tran coutq_5 FIND v(coutq) AT=7.89906250e-09
+  let okk = (sq0_5 lt 0.18) and (sq1_5 lt 0.18) and (sq2_5 lt 0.18) and (sq3_5 lt 0.18) and (coutq_5 gt 1.62)
+  let ok = ok + okk
+  echo "vector 5: 15 + 0 + 1 = 16   correct = $&okk"
+  meas tran sq0_6 FIND v(sq0) AT=8.90531250e-09
+  meas tran sq1_6 FIND v(sq1) AT=8.90531250e-09
+  meas tran sq2_6 FIND v(sq2) AT=8.90531250e-09
+  meas tran sq3_6 FIND v(sq3) AT=8.90531250e-09
+  meas tran coutq_6 FIND v(coutq) AT=8.90531250e-09
+  let okk = (sq0_6 lt 0.18) and (sq1_6 lt 0.18) and (sq2_6 lt 0.18) and (sq3_6 lt 0.18) and (coutq_6 gt 1.62)
+  let ok = ok + okk
+  echo "vector 6: 0 + 15 + 1 = 16   correct = $&okk"
+  meas tran sq0_7 FIND v(sq0) AT=9.91156250e-09
+  meas tran sq1_7 FIND v(sq1) AT=9.91156250e-09
+  meas tran sq2_7 FIND v(sq2) AT=9.91156250e-09
+  meas tran sq3_7 FIND v(sq3) AT=9.91156250e-09
+  meas tran coutq_7 FIND v(coutq) AT=9.91156250e-09
+  let okk = (sq0_7 gt 1.62) and (sq1_7 gt 1.62) and (sq2_7 gt 1.62) and (sq3_7 gt 1.62) and (coutq_7 gt 1.62)
+  let ok = ok + okk
+  echo "vector 7: 15 + 15 + 1 = 31   correct = $&okk"
+  meas tran sq0_8 FIND v(sq0) AT=1.09178125e-08
+  meas tran sq1_8 FIND v(sq1) AT=1.09178125e-08
+  meas tran sq2_8 FIND v(sq2) AT=1.09178125e-08
+  meas tran sq3_8 FIND v(sq3) AT=1.09178125e-08
+  meas tran coutq_8 FIND v(coutq) AT=1.09178125e-08
+  let okk = (sq0_8 lt 0.18) and (sq1_8 lt 0.18) and (sq2_8 lt 0.18) and (sq3_8 lt 0.18) and (coutq_8 gt 1.62)
+  let ok = ok + okk
+  echo "vector 8: 15 + 1 + 0 = 16   correct = $&okk"
+  meas tran sq0_9 FIND v(sq0) AT=1.19240625e-08
+  meas tran sq1_9 FIND v(sq1) AT=1.19240625e-08
+  meas tran sq2_9 FIND v(sq2) AT=1.19240625e-08
+  meas tran sq3_9 FIND v(sq3) AT=1.19240625e-08
+  meas tran coutq_9 FIND v(coutq) AT=1.19240625e-08
+  let okk = (sq0_9 lt 0.18) and (sq1_9 lt 0.18) and (sq2_9 lt 0.18) and (sq3_9 lt 0.18) and (coutq_9 gt 1.62)
+  let ok = ok + okk
+  echo "vector 9: 1 + 15 + 0 = 16   correct = $&okk"
+  meas tran sq0_10 FIND v(sq0) AT=1.29303125e-08
+  meas tran sq1_10 FIND v(sq1) AT=1.29303125e-08
+  meas tran sq2_10 FIND v(sq2) AT=1.29303125e-08
+  meas tran sq3_10 FIND v(sq3) AT=1.29303125e-08
+  meas tran coutq_10 FIND v(coutq) AT=1.29303125e-08
+  let okk = (sq0_10 gt 1.62) and (sq1_10 gt 1.62) and (sq2_10 gt 1.62) and (sq3_10 gt 1.62) and (coutq_10 lt 0.18)
+  let ok = ok + okk
+  echo "vector 10: 7 + 8 + 0 = 15   correct = $&okk"
+  meas tran sq0_11 FIND v(sq0) AT=1.39365625e-08
+  meas tran sq1_11 FIND v(sq1) AT=1.39365625e-08
+  meas tran sq2_11 FIND v(sq2) AT=1.39365625e-08
+  meas tran sq3_11 FIND v(sq3) AT=1.39365625e-08
+  meas tran coutq_11 FIND v(coutq) AT=1.39365625e-08
+  let okk = (sq0_11 lt 0.18) and (sq1_11 lt 0.18) and (sq2_11 lt 0.18) and (sq3_11 lt 0.18) and (coutq_11 gt 1.62)
+  let ok = ok + okk
+  echo "vector 11: 8 + 7 + 1 = 16   correct = $&okk"
+  meas tran sq0_12 FIND v(sq0) AT=1.49428125e-08
+  meas tran sq1_12 FIND v(sq1) AT=1.49428125e-08
+  meas tran sq2_12 FIND v(sq2) AT=1.49428125e-08
+  meas tran sq3_12 FIND v(sq3) AT=1.49428125e-08
+  meas tran coutq_12 FIND v(coutq) AT=1.49428125e-08
+  let okk = (sq0_12 gt 1.62) and (sq1_12 gt 1.62) and (sq2_12 gt 1.62) and (sq3_12 gt 1.62) and (coutq_12 gt 1.62)
+  let ok = ok + okk
+  echo "vector 12: 15 + 15 + 1 = 31   correct = $&okk"
+  meas tran sq0_13 FIND v(sq0) AT=1.59490625e-08
+  meas tran sq1_13 FIND v(sq1) AT=1.59490625e-08
+  meas tran sq2_13 FIND v(sq2) AT=1.59490625e-08
+  meas tran sq3_13 FIND v(sq3) AT=1.59490625e-08
+  meas tran coutq_13 FIND v(coutq) AT=1.59490625e-08
+  let okk = (sq0_13 lt 0.18) and (sq1_13 lt 0.18) and (sq2_13 lt 0.18) and (sq3_13 lt 0.18) and (coutq_13 gt 1.62)
+  let ok = ok + okk
+  echo "vector 13: 5 + 10 + 1 = 16   correct = $&okk"
+  meas tran sq0_14 FIND v(sq0) AT=1.69553125e-08
+  meas tran sq1_14 FIND v(sq1) AT=1.69553125e-08
+  meas tran sq2_14 FIND v(sq2) AT=1.69553125e-08
+  meas tran sq3_14 FIND v(sq3) AT=1.69553125e-08
+  meas tran coutq_14 FIND v(coutq) AT=1.69553125e-08
+  let okk = (sq0_14 gt 1.62) and (sq1_14 gt 1.62) and (sq2_14 gt 1.62) and (sq3_14 gt 1.62) and (coutq_14 lt 0.18)
+  let ok = ok + okk
+  echo "vector 14: 10 + 5 + 0 = 15   correct = $&okk"
+  meas tran sq0_15 FIND v(sq0) AT=1.79615625e-08
+  meas tran sq1_15 FIND v(sq1) AT=1.79615625e-08
+  meas tran sq2_15 FIND v(sq2) AT=1.79615625e-08
+  meas tran sq3_15 FIND v(sq3) AT=1.79615625e-08
+  meas tran coutq_15 FIND v(coutq) AT=1.79615625e-08
+  let okk = (sq0_15 lt 0.18) and (sq1_15 lt 0.18) and (sq2_15 lt 0.18) and (sq3_15 lt 0.18) and (coutq_15 gt 1.62)
+  let ok = ok + okk
+  echo "vector 15: 3 + 12 + 1 = 16   correct = $&okk"
+  meas tran sq0_16 FIND v(sq0) AT=1.89678125e-08
+  meas tran sq1_16 FIND v(sq1) AT=1.89678125e-08
+  meas tran sq2_16 FIND v(sq2) AT=1.89678125e-08
+  meas tran sq3_16 FIND v(sq3) AT=1.89678125e-08
+  meas tran coutq_16 FIND v(coutq) AT=1.89678125e-08
+  let okk = (sq0_16 gt 1.62) and (sq1_16 lt 0.18) and (sq2_16 lt 0.18) and (sq3_16 lt 0.18) and (coutq_16 gt 1.62)
+  let ok = ok + okk
+  echo "vector 16: 11 + 6 + 0 = 17   correct = $&okk"
+  meas tran sq0_17 FIND v(sq0) AT=1.99740625e-08
+  meas tran sq1_17 FIND v(sq1) AT=1.99740625e-08
+  meas tran sq2_17 FIND v(sq2) AT=1.99740625e-08
+  meas tran sq3_17 FIND v(sq3) AT=1.99740625e-08
+  meas tran coutq_17 FIND v(coutq) AT=1.99740625e-08
+  let okk = (sq0_17 gt 1.62) and (sq1_17 lt 0.18) and (sq2_17 lt 0.18) and (sq3_17 gt 1.62) and (coutq_17 lt 0.18)
+  let ok = ok + okk
+  echo "vector 17: 6 + 3 + 0 = 9   correct = $&okk"
+  meas tran sq0_18 FIND v(sq0) AT=2.09803125e-08
+  meas tran sq1_18 FIND v(sq1) AT=2.09803125e-08
+  meas tran sq2_18 FIND v(sq2) AT=2.09803125e-08
+  meas tran sq3_18 FIND v(sq3) AT=2.09803125e-08
+  meas tran coutq_18 FIND v(coutq) AT=2.09803125e-08
+  let okk = (sq0_18 gt 1.62) and (sq1_18 gt 1.62) and (sq2_18 lt 0.18) and (sq3_18 gt 1.62) and (coutq_18 lt 0.18)
+  let ok = ok + okk
+  echo "vector 18: 4 + 7 + 0 = 11   correct = $&okk"
+  meas tran sq0_19 FIND v(sq0) AT=2.19865625e-08
+  meas tran sq1_19 FIND v(sq1) AT=2.19865625e-08
+  meas tran sq2_19 FIND v(sq2) AT=2.19865625e-08
+  meas tran sq3_19 FIND v(sq3) AT=2.19865625e-08
+  meas tran coutq_19 FIND v(coutq) AT=2.19865625e-08
+  let okk = (sq0_19 lt 0.18) and (sq1_19 gt 1.62) and (sq2_19 lt 0.18) and (sq3_19 lt 0.18) and (coutq_19 gt 1.62)
+  let ok = ok + okk
+  echo "vector 19: 5 + 12 + 1 = 18   correct = $&okk"
+  meas tran sq0_20 FIND v(sq0) AT=2.29928125e-08
+  meas tran sq1_20 FIND v(sq1) AT=2.29928125e-08
+  meas tran sq2_20 FIND v(sq2) AT=2.29928125e-08
+  meas tran sq3_20 FIND v(sq3) AT=2.29928125e-08
+  meas tran coutq_20 FIND v(coutq) AT=2.29928125e-08
+  let okk = (sq0_20 lt 0.18) and (sq1_20 gt 1.62) and (sq2_20 lt 0.18) and (sq3_20 gt 1.62) and (coutq_20 lt 0.18)
+  let ok = ok + okk
+  echo "vector 20: 4 + 6 + 0 = 10   correct = $&okk"
+  meas tran sq0_21 FIND v(sq0) AT=2.39990625e-08
+  meas tran sq1_21 FIND v(sq1) AT=2.39990625e-08
+  meas tran sq2_21 FIND v(sq2) AT=2.39990625e-08
+  meas tran sq3_21 FIND v(sq3) AT=2.39990625e-08
+  meas tran coutq_21 FIND v(coutq) AT=2.39990625e-08
+  let okk = (sq0_21 gt 1.62) and (sq1_21 gt 1.62) and (sq2_21 gt 1.62) and (sq3_21 gt 1.62) and (coutq_21 lt 0.18)
+  let ok = ok + okk
+  echo "vector 21: 4 + 10 + 1 = 15   correct = $&okk"
+  meas tran sq0_22 FIND v(sq0) AT=2.50053125e-08
+  meas tran sq1_22 FIND v(sq1) AT=2.50053125e-08
+  meas tran sq2_22 FIND v(sq2) AT=2.50053125e-08
+  meas tran sq3_22 FIND v(sq3) AT=2.50053125e-08
+  meas tran coutq_22 FIND v(coutq) AT=2.50053125e-08
+  let okk = (sq0_22 lt 0.18) and (sq1_22 lt 0.18) and (sq2_22 lt 0.18) and (sq3_22 lt 0.18) and (coutq_22 gt 1.62)
+  let ok = ok + okk
+  echo "vector 22: 14 + 2 + 0 = 16   correct = $&okk"
+  meas tran sq0_23 FIND v(sq0) AT=2.60115625e-08
+  meas tran sq1_23 FIND v(sq1) AT=2.60115625e-08
+  meas tran sq2_23 FIND v(sq2) AT=2.60115625e-08
+  meas tran sq3_23 FIND v(sq3) AT=2.60115625e-08
+  meas tran coutq_23 FIND v(coutq) AT=2.60115625e-08
+  let okk = (sq0_23 gt 1.62) and (sq1_23 gt 1.62) and (sq2_23 gt 1.62) and (sq3_23 lt 0.18) and (coutq_23 gt 1.62)
+  let ok = ok + okk
+  echo "vector 23: 11 + 11 + 1 = 23   correct = $&okk"
+  meas tran sq0_24 FIND v(sq0) AT=2.70178125e-08
+  meas tran sq1_24 FIND v(sq1) AT=2.70178125e-08
+  meas tran sq2_24 FIND v(sq2) AT=2.70178125e-08
+  meas tran sq3_24 FIND v(sq3) AT=2.70178125e-08
+  meas tran coutq_24 FIND v(coutq) AT=2.70178125e-08
+  let okk = (sq0_24 gt 1.62) and (sq1_24 gt 1.62) and (sq2_24 gt 1.62) and (sq3_24 lt 0.18) and (coutq_24 lt 0.18)
+  let ok = ok + okk
+  echo "vector 24: 0 + 7 + 0 = 7   correct = $&okk"
+  meas tran sq0_25 FIND v(sq0) AT=2.80240625e-08
+  meas tran sq1_25 FIND v(sq1) AT=2.80240625e-08
+  meas tran sq2_25 FIND v(sq2) AT=2.80240625e-08
+  meas tran sq3_25 FIND v(sq3) AT=2.80240625e-08
+  meas tran coutq_25 FIND v(coutq) AT=2.80240625e-08
+  let okk = (sq0_25 lt 0.18) and (sq1_25 gt 1.62) and (sq2_25 gt 1.62) and (sq3_25 gt 1.62) and (coutq_25 lt 0.18)
+  let ok = ok + okk
+  echo "vector 25: 9 + 4 + 1 = 14   correct = $&okk"
+  meas tran sq0_26 FIND v(sq0) AT=2.90303125e-08
+  meas tran sq1_26 FIND v(sq1) AT=2.90303125e-08
+  meas tran sq2_26 FIND v(sq2) AT=2.90303125e-08
+  meas tran sq3_26 FIND v(sq3) AT=2.90303125e-08
+  meas tran coutq_26 FIND v(coutq) AT=2.90303125e-08
+  let okk = (sq0_26 lt 0.18) and (sq1_26 gt 1.62) and (sq2_26 gt 1.62) and (sq3_26 lt 0.18) and (coutq_26 gt 1.62)
+  let ok = ok + okk
+  echo "vector 26: 13 + 8 + 1 = 22   correct = $&okk"
+  meas tran sq0_27 FIND v(sq0) AT=3.00365625e-08
+  meas tran sq1_27 FIND v(sq1) AT=3.00365625e-08
+  meas tran sq2_27 FIND v(sq2) AT=3.00365625e-08
+  meas tran sq3_27 FIND v(sq3) AT=3.00365625e-08
+  meas tran coutq_27 FIND v(coutq) AT=3.00365625e-08
+  let okk = (sq0_27 lt 0.18) and (sq1_27 gt 1.62) and (sq2_27 lt 0.18) and (sq3_27 gt 1.62) and (coutq_27 lt 0.18)
+  let ok = ok + okk
+  echo "vector 27: 3 + 6 + 1 = 10   correct = $&okk"
+  meas tran sq0_28 FIND v(sq0) AT=3.10428125e-08
+  meas tran sq1_28 FIND v(sq1) AT=3.10428125e-08
+  meas tran sq2_28 FIND v(sq2) AT=3.10428125e-08
+  meas tran sq3_28 FIND v(sq3) AT=3.10428125e-08
+  meas tran coutq_28 FIND v(coutq) AT=3.10428125e-08
+  let okk = (sq0_28 gt 1.62) and (sq1_28 lt 0.18) and (sq2_28 lt 0.18) and (sq3_28 gt 1.62) and (coutq_28 gt 1.62)
+  let ok = ok + okk
+  echo "vector 28: 15 + 10 + 0 = 25   correct = $&okk"
+  meas tran sq0_29 FIND v(sq0) AT=3.20490625e-08
+  meas tran sq1_29 FIND v(sq1) AT=3.20490625e-08
+  meas tran sq2_29 FIND v(sq2) AT=3.20490625e-08
+  meas tran sq3_29 FIND v(sq3) AT=3.20490625e-08
+  meas tran coutq_29 FIND v(coutq) AT=3.20490625e-08
+  let okk = (sq0_29 lt 0.18) and (sq1_29 lt 0.18) and (sq2_29 gt 1.62) and (sq3_29 gt 1.62) and (coutq_29 lt 0.18)
+  let ok = ok + okk
+  echo "vector 29: 0 + 12 + 0 = 12   correct = $&okk"
+  meas tran sq0_30 FIND v(sq0) AT=3.30553125e-08
+  meas tran sq1_30 FIND v(sq1) AT=3.30553125e-08
+  meas tran sq2_30 FIND v(sq2) AT=3.30553125e-08
+  meas tran sq3_30 FIND v(sq3) AT=3.30553125e-08
+  meas tran coutq_30 FIND v(coutq) AT=3.30553125e-08
+  let okk = (sq0_30 gt 1.62) and (sq1_30 lt 0.18) and (sq2_30 lt 0.18) and (sq3_30 gt 1.62) and (coutq_30 lt 0.18)
+  let ok = ok + okk
+  echo "vector 30: 4 + 5 + 0 = 9   correct = $&okk"
+  meas tran sq0_31 FIND v(sq0) AT=3.40615625e-08
+  meas tran sq1_31 FIND v(sq1) AT=3.40615625e-08
+  meas tran sq2_31 FIND v(sq2) AT=3.40615625e-08
+  meas tran sq3_31 FIND v(sq3) AT=3.40615625e-08
+  meas tran coutq_31 FIND v(coutq) AT=3.40615625e-08
+  let okk = (sq0_31 lt 0.18) and (sq1_31 gt 1.62) and (sq2_31 gt 1.62) and (sq3_31 lt 0.18) and (coutq_31 lt 0.18)
+  let ok = ok + okk
+  echo "vector 31: 2 + 4 + 0 = 6   correct = $&okk"
+  meas tran sq0_32 FIND v(sq0) AT=3.50678125e-08
+  meas tran sq1_32 FIND v(sq1) AT=3.50678125e-08
+  meas tran sq2_32 FIND v(sq2) AT=3.50678125e-08
+  meas tran sq3_32 FIND v(sq3) AT=3.50678125e-08
+  meas tran coutq_32 FIND v(coutq) AT=3.50678125e-08
+  let okk = (sq0_32 gt 1.62) and (sq1_32 lt 0.18) and (sq2_32 lt 0.18) and (sq3_32 lt 0.18) and (coutq_32 gt 1.62)
+  let ok = ok + okk
+  echo "vector 32: 11 + 5 + 1 = 17   correct = $&okk"
+  meas tran sq0_33 FIND v(sq0) AT=3.60740625e-08
+  meas tran sq1_33 FIND v(sq1) AT=3.60740625e-08
+  meas tran sq2_33 FIND v(sq2) AT=3.60740625e-08
+  meas tran sq3_33 FIND v(sq3) AT=3.60740625e-08
+  meas tran coutq_33 FIND v(coutq) AT=3.60740625e-08
+  let okk = (sq0_33 gt 1.62) and (sq1_33 gt 1.62) and (sq2_33 gt 1.62) and (sq3_33 gt 1.62) and (coutq_33 lt 0.18)
+  let ok = ok + okk
+  echo "vector 33: 9 + 5 + 1 = 15   correct = $&okk"
+  meas tran sq0_34 FIND v(sq0) AT=3.70803125e-08
+  meas tran sq1_34 FIND v(sq1) AT=3.70803125e-08
+  meas tran sq2_34 FIND v(sq2) AT=3.70803125e-08
+  meas tran sq3_34 FIND v(sq3) AT=3.70803125e-08
+  meas tran coutq_34 FIND v(coutq) AT=3.70803125e-08
+  let okk = (sq0_34 lt 0.18) and (sq1_34 gt 1.62) and (sq2_34 gt 1.62) and (sq3_34 gt 1.62) and (coutq_34 lt 0.18)
+  let ok = ok + okk
+  echo "vector 34: 1 + 13 + 0 = 14   correct = $&okk"
+  meas tran sq0_35 FIND v(sq0) AT=3.80865625e-08
+  meas tran sq1_35 FIND v(sq1) AT=3.80865625e-08
+  meas tran sq2_35 FIND v(sq2) AT=3.80865625e-08
+  meas tran sq3_35 FIND v(sq3) AT=3.80865625e-08
+  meas tran coutq_35 FIND v(coutq) AT=3.80865625e-08
+  let okk = (sq0_35 lt 0.18) and (sq1_35 lt 0.18) and (sq2_35 lt 0.18) and (sq3_35 lt 0.18) and (coutq_35 gt 1.62)
+  let ok = ok + okk
+  echo "vector 35: 3 + 13 + 0 = 16   correct = $&okk"
+  meas tran sq0_36 FIND v(sq0) AT=3.90928125e-08
+  meas tran sq1_36 FIND v(sq1) AT=3.90928125e-08
+  meas tran sq2_36 FIND v(sq2) AT=3.90928125e-08
+  meas tran sq3_36 FIND v(sq3) AT=3.90928125e-08
+  meas tran coutq_36 FIND v(coutq) AT=3.90928125e-08
+  let okk = (sq0_36 gt 1.62) and (sq1_36 lt 0.18) and (sq2_36 lt 0.18) and (sq3_36 lt 0.18) and (coutq_36 gt 1.62)
+  let ok = ok + okk
+  echo "vector 36: 7 + 9 + 1 = 17   correct = $&okk"
+  meas tran sq0_37 FIND v(sq0) AT=4.00990625e-08
+  meas tran sq1_37 FIND v(sq1) AT=4.00990625e-08
+  meas tran sq2_37 FIND v(sq2) AT=4.00990625e-08
+  meas tran sq3_37 FIND v(sq3) AT=4.00990625e-08
+  meas tran coutq_37 FIND v(coutq) AT=4.00990625e-08
+  let okk = (sq0_37 gt 1.62) and (sq1_37 gt 1.62) and (sq2_37 gt 1.62) and (sq3_37 gt 1.62) and (coutq_37 lt 0.18)
+  let ok = ok + okk
+  echo "vector 37: 5 + 9 + 1 = 15   correct = $&okk"
+  meas tran sq0_38 FIND v(sq0) AT=4.11053125e-08
+  meas tran sq1_38 FIND v(sq1) AT=4.11053125e-08
+  meas tran sq2_38 FIND v(sq2) AT=4.11053125e-08
+  meas tran sq3_38 FIND v(sq3) AT=4.11053125e-08
+  meas tran coutq_38 FIND v(coutq) AT=4.11053125e-08
+  let okk = (sq0_38 gt 1.62) and (sq1_38 lt 0.18) and (sq2_38 lt 0.18) and (sq3_38 lt 0.18) and (coutq_38 gt 1.62)
+  let ok = ok + okk
+  echo "vector 38: 3 + 13 + 1 = 17   correct = $&okk"
+  meas tran sq0_39 FIND v(sq0) AT=4.21115625e-08
+  meas tran sq1_39 FIND v(sq1) AT=4.21115625e-08
+  meas tran sq2_39 FIND v(sq2) AT=4.21115625e-08
+  meas tran sq3_39 FIND v(sq3) AT=4.21115625e-08
+  meas tran coutq_39 FIND v(coutq) AT=4.21115625e-08
+  let okk = (sq0_39 gt 1.62) and (sq1_39 gt 1.62) and (sq2_39 gt 1.62) and (sq3_39 gt 1.62) and (coutq_39 lt 0.18)
+  let ok = ok + okk
+  echo "vector 39: 1 + 13 + 1 = 15   correct = $&okk"
+  meas tran sq0_40 FIND v(sq0) AT=4.31178125e-08
+  meas tran sq1_40 FIND v(sq1) AT=4.31178125e-08
+  meas tran sq2_40 FIND v(sq2) AT=4.31178125e-08
+  meas tran sq3_40 FIND v(sq3) AT=4.31178125e-08
+  meas tran coutq_40 FIND v(coutq) AT=4.31178125e-08
+  let okk = (sq0_40 lt 0.18) and (sq1_40 gt 1.62) and (sq2_40 gt 1.62) and (sq3_40 gt 1.62) and (coutq_40 lt 0.18)
+  let ok = ok + okk
+  echo "vector 40: 5 + 9 + 0 = 14   correct = $&okk"
+  meas tran sq0_41 FIND v(sq0) AT=4.41240625e-08
+  meas tran sq1_41 FIND v(sq1) AT=4.41240625e-08
+  meas tran sq2_41 FIND v(sq2) AT=4.41240625e-08
+  meas tran sq3_41 FIND v(sq3) AT=4.41240625e-08
+  meas tran coutq_41 FIND v(coutq) AT=4.41240625e-08
+  let okk = (sq0_41 lt 0.18) and (sq1_41 lt 0.18) and (sq2_41 lt 0.18) and (sq3_41 lt 0.18) and (coutq_41 gt 1.62)
+  let ok = ok + okk
+  echo "vector 41: 7 + 9 + 0 = 16   correct = $&okk"
+  echo "correct: $&ok / 42"
+.endc
+.end

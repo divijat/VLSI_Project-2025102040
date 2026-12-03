@@ -1,0 +1,69 @@
+* ======================================================================
+* Q4 - Worst-case delay of the CLA core, pre-layout (schematic).
+* Divijat Somani, 2025102040
+* Netlist: PRE-LAYOUT (schematic netlist, no layout parasitics).
+*
+* The worst transition of the schematic core, found by simulating all 4,608
+* single-input transitions: a=3, b=13, cin=1, then a1 falls (a becomes 1) and
+* s3 rises. All inputs are held steady for 4 ns first.
+* Inputs through two unit inverters, every output driving one 20/10 lambda load
+* inverter. Delay is 50% of the input at the core to 50% of the output.
+* Prints 673.2 ps (core t_pd,max, pre-layout). The post-layout worst case
+* (757.1 ps) is q9_critical_path/wave_crit.cir.
+*
+* Run from this folder:  ngspice worst_case_pre.cir
+* ======================================================================
+.include ../../../1_Schematics_and_Layout/pre_layout_schematic/models/TSMC_180nm.txt
+.param SUPPLY = 1.8
+.param LAMBDA = 0.09u
+.include ../../../1_Schematics_and_Layout/pre_layout_schematic/inv.sp
+.include ../../../1_Schematics_and_Layout/pre_layout_schematic/lib_gates.sp
+.include ../../../1_Schematics_and_Layout/pre_layout_schematic/cla4_core.sp
+Vdd vdd 0 1.8
+VddL vddl 0 1.8
+Va0 a0_i 0 1.800
+Va1 a1_i 0 PWL(0 1.800 4n 1.800 4.05n 0.000 10n 0.000)
+Va2 a2_i 0 0.000
+Va3 a3_i 0 0.000
+Vb0 b0_i 0 1.800
+Vb1 b1_i 0 0.000
+Vb2 b2_i 0 1.800
+Vb3 b3_i 0 1.800
+Vcin cin_i 0 1.800
+* every input reaches the core through two unit inverters
+XB1a0 a0_i a0_x vdd 0 inv wnl=5 wpl=13
+XB2a0 a0_x a0   vdd 0 inv wnl=5 wpl=13
+XB1a1 a1_i a1_x vdd 0 inv wnl=5 wpl=13
+XB2a1 a1_x a1   vdd 0 inv wnl=5 wpl=13
+XB1a2 a2_i a2_x vdd 0 inv wnl=5 wpl=13
+XB2a2 a2_x a2   vdd 0 inv wnl=5 wpl=13
+XB1a3 a3_i a3_x vdd 0 inv wnl=5 wpl=13
+XB2a3 a3_x a3   vdd 0 inv wnl=5 wpl=13
+XB1b0 b0_i b0_x vdd 0 inv wnl=5 wpl=13
+XB2b0 b0_x b0   vdd 0 inv wnl=5 wpl=13
+XB1b1 b1_i b1_x vdd 0 inv wnl=5 wpl=13
+XB2b1 b1_x b1   vdd 0 inv wnl=5 wpl=13
+XB1b2 b2_i b2_x vdd 0 inv wnl=5 wpl=13
+XB2b2 b2_x b2   vdd 0 inv wnl=5 wpl=13
+XB1b3 b3_i b3_x vdd 0 inv wnl=5 wpl=13
+XB2b3 b3_x b3   vdd 0 inv wnl=5 wpl=13
+XB1cin cin_i cin_x vdd 0 inv wnl=5 wpl=13
+XB2cin cin_x cin   vdd 0 inv wnl=5 wpl=13
+X1 a0 a1 a2 a3 b0 b1 b2 b3 cin s0 s1 s2 s3 cout cout_n vdd 0 cla4_core
+* every output drives one 20/10 lambda load inverter
+XLs0 s0 ncs0 vddl 0 inv wnl=10 wpl=20
+XLs1 s1 ncs1 vddl 0 inv wnl=10 wpl=20
+XLs2 s2 ncs2 vddl 0 inv wnl=10 wpl=20
+XLs3 s3 ncs3 vddl 0 inv wnl=10 wpl=20
+XLcout cout nccout vddl 0 inv wnl=10 wpl=20
+
+.tran 1p 9n
+
+.control
+  run
+  meas tran tin  WHEN v(a1)=0.9 CROSS=1 TD=3.5n
+  meas tran tout WHEN v(s3)=0.9 CROSS=1 TD=3.5n
+  let d = (tout - tin)*1e12
+  echo "a1 -> s3 delay = $&d ps"
+.endc
+.end

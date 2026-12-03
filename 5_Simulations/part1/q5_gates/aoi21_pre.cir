@@ -1,0 +1,36 @@
+* ======================================================================
+* Q5 - Delay of aoi21, pre-layout (schematic).
+* Divijat Somani, 2025102040
+* Netlist: PRE-LAYOUT (schematic netlist, no layout parasitics).
+*
+* The toggled input comes through a unit inverter, the other inputs are held
+* so that the gate switches, and the output drives one unit inverter.
+* Prints tpHL and tpLH (50% to 50%).
+*
+* Run from this folder:  ngspice aoi21_pre.cir
+* ======================================================================
+.include ../../../1_Schematics_and_Layout/pre_layout_schematic/models/TSMC_180nm.txt
+.param SUPPLY = 1.8
+.param LAMBDA = 0.09u
+.include ../../../1_Schematics_and_Layout/pre_layout_schematic/inv.sp
+.include ../../../1_Schematics_and_Layout/pre_layout_schematic/lib_gates.sp
+Vdd vdd 0 1.8
+Vsrc src 0 PULSE(0 1.8 2n 50p 50p 2n 4n)
+* the toggled input (a) comes through a unit inverter
+XD src a_d vdd 0 inv wnl=5 wpl=13
+* the other inputs are held so that the gate switches
+Vb b 0 1.800
+Vc c 0 0.000
+X1 a_d b c y vdd 0 aoi21
+* the output drives one unit inverter
+XL y nc vdd 0 inv wnl=5 wpl=13
+.tran 1p 10n
+.control
+  run
+  meas tran tphl TRIG v(a_d) VAL=0.9 RISE=1 TARG v(y) VAL=0.9 FALL=1
+  meas tran tplh TRIG v(a_d) VAL=0.9 FALL=1 TARG v(y) VAL=0.9 RISE=1
+  let a = tphl*1e12
+  let b = tplh*1e12
+  echo "aoi21 pre-layout: tpHL $&a ps, tpLH $&b ps"
+.endc
+.end

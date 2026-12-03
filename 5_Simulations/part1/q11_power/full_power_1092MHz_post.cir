@@ -1,0 +1,67 @@
+* ======================================================================
+* Q11 - Average power of the full circuit at 1092 MHz (T = 915.4 ps), the clock
+* given by the brief's f_max formula (post-layout, extracted layout cla4_full_ts).
+* Divijat Somani, 2025102040
+* Netlist: POST-LAYOUT (extracted from the Magic layout, with its parasitic capacitances).
+*
+* Same 12 input vectors and method as wave_power.cir, only the clock differs:
+* P_avg = VDD x (charge from VDD) / time over the 10 cycles from clock edge 2 to 12.
+* Prints 3935.9 uW, 3602.9 fJ per cycle, PDP 2979.8 fJ.
+*
+* Run from this folder:  ngspice full_power_1092MHz_post.cir
+* ======================================================================
+.include ../../../1_Schematics_and_Layout/pre_layout_schematic/models/TSMC_180nm.txt
+.param SUPPLY = 1.8
+.param LAMBDA = 0.09u
+.include ../../../1_Schematics_and_Layout/pre_layout_schematic/inv.sp
+.include ../../../1_Schematics_and_Layout/post_layout_netlist/cla4_full_ts_post.sp
+* the circuit has its own supply, so the input buffers and loads are not counted
+Vdd  vdd  0 1.8
+Vddi vddi 0 1.8
+Vddl vddl 0 1.8
+Vclk clk 0 PULSE(0 1.8 9.15400e-10 5.0e-11 5.0e-11 4.07700e-10 9.15400e-10)
+* a new vector every cycle, changed at mid-cycle
+Va0 a0_i 0 PWL(0.000000e+00 0.00 1.373100e-09 0.00 1.423100e-09 1.80 3.203900e-09 1.80 3.253900e-09 0.00 4.119300e-09 0.00 4.169300e-09 1.80 5.034700e-09 1.80 5.084700e-09 0.00 5.950100e-09 0.00 6.000100e-09 1.80 8.696300e-09 1.80 8.746300e-09 0.00 1.052710e-08 0.00 1.057710e-08 1.80 1.373100e-08 1.80)
+Va1 a1_i 0 PWL(0.000000e+00 0.00 1.373100e-09 0.00 1.423100e-09 1.80 2.288500e-09 1.80 2.338500e-09 0.00 3.203900e-09 0.00 3.253900e-09 1.80 5.034700e-09 1.80 5.084700e-09 0.00 5.950100e-09 0.00 6.000100e-09 1.80 6.865500e-09 1.80 6.915500e-09 0.00 7.780900e-09 0.00 7.830900e-09 1.80 8.696300e-09 1.80 8.746300e-09 0.00 9.611700e-09 0.00 9.661700e-09 1.80 1.052710e-08 1.80 1.057710e-08 0.00 1.373100e-08 0.00)
+Va2 a2_i 0 PWL(0.000000e+00 0.00 1.373100e-09 0.00 1.423100e-09 1.80 3.203900e-09 1.80 3.253900e-09 0.00 4.119300e-09 0.00 4.169300e-09 1.80 5.034700e-09 1.80 5.084700e-09 0.00 5.950100e-09 0.00 6.000100e-09 1.80 6.865500e-09 1.80 6.915500e-09 0.00 8.696300e-09 0.00 8.746300e-09 1.80 1.052710e-08 1.80 1.057710e-08 0.00 1.373100e-08 0.00)
+Va3 a3_i 0 PWL(0.000000e+00 0.00 1.373100e-09 0.00 1.423100e-09 1.80 2.288500e-09 1.80 2.338500e-09 0.00 3.203900e-09 0.00 3.253900e-09 1.80 5.034700e-09 1.80 5.084700e-09 0.00 6.865500e-09 0.00 6.915500e-09 1.80 7.780900e-09 1.80 7.830900e-09 0.00 8.696300e-09 0.00 8.746300e-09 1.80 9.611700e-09 1.80 9.661700e-09 0.00 1.373100e-08 0.00)
+Vb0 b0_i 0 PWL(0.000000e+00 0.00 1.373100e-09 0.00 1.423100e-09 1.80 2.288500e-09 1.80 2.338500e-09 0.00 3.203900e-09 0.00 3.253900e-09 1.80 4.119300e-09 1.80 4.169300e-09 0.00 5.034700e-09 0.00 5.084700e-09 1.80 7.780900e-09 1.80 7.830900e-09 0.00 8.696300e-09 0.00 8.746300e-09 1.80 9.611700e-09 1.80 9.661700e-09 0.00 1.373100e-08 0.00)
+Vb1 b1_i 0 PWL(0.000000e+00 0.00 1.373100e-09 0.00 1.423100e-09 1.80 3.203900e-09 1.80 3.253900e-09 0.00 5.034700e-09 0.00 5.084700e-09 1.80 5.950100e-09 1.80 6.000100e-09 0.00 6.865500e-09 0.00 6.915500e-09 1.80 7.780900e-09 1.80 7.830900e-09 0.00 8.696300e-09 0.00 8.746300e-09 1.80 1.373100e-08 1.80)
+Vb2 b2_i 0 PWL(0.000000e+00 0.00 1.373100e-09 0.00 1.423100e-09 1.80 2.288500e-09 1.80 2.338500e-09 0.00 3.203900e-09 0.00 3.253900e-09 1.80 4.119300e-09 1.80 4.169300e-09 0.00 5.034700e-09 0.00 5.084700e-09 1.80 5.950100e-09 1.80 6.000100e-09 0.00 6.865500e-09 0.00 6.915500e-09 1.80 8.696300e-09 1.80 8.746300e-09 0.00 9.611700e-09 0.00 9.661700e-09 1.80 1.373100e-08 1.80)
+Vb3 b3_i 0 PWL(0.000000e+00 0.00 1.373100e-09 0.00 1.423100e-09 1.80 3.203900e-09 1.80 3.253900e-09 0.00 5.034700e-09 0.00 5.084700e-09 1.80 6.865500e-09 1.80 6.915500e-09 0.00 7.780900e-09 0.00 7.830900e-09 1.80 8.696300e-09 1.80 8.746300e-09 0.00 1.052710e-08 0.00 1.057710e-08 1.80 1.373100e-08 1.80)
+Vcin cin_i 0 PWL(0.000000e+00 0.00 1.373100e-09 0.00 1.423100e-09 1.80 2.288500e-09 1.80 2.338500e-09 0.00 3.203900e-09 0.00 3.253900e-09 1.80 5.034700e-09 1.80 5.084700e-09 0.00 5.950100e-09 0.00 6.000100e-09 1.80 6.865500e-09 1.80 6.915500e-09 0.00 7.780900e-09 0.00 7.830900e-09 1.80 8.696300e-09 1.80 8.746300e-09 0.00 9.611700e-09 0.00 9.661700e-09 1.80 1.052710e-08 1.80 1.057710e-08 0.00 1.373100e-08 0.00)
+XB1a0 a0_i a0_x vddi 0 inv wnl=5 wpl=13
+XB2a0 a0_x a0 vddi 0 inv wnl=5 wpl=13
+XB1a1 a1_i a1_x vddi 0 inv wnl=5 wpl=13
+XB2a1 a1_x a1 vddi 0 inv wnl=5 wpl=13
+XB1a2 a2_i a2_x vddi 0 inv wnl=5 wpl=13
+XB2a2 a2_x a2 vddi 0 inv wnl=5 wpl=13
+XB1a3 a3_i a3_x vddi 0 inv wnl=5 wpl=13
+XB2a3 a3_x a3 vddi 0 inv wnl=5 wpl=13
+XB1b0 b0_i b0_x vddi 0 inv wnl=5 wpl=13
+XB2b0 b0_x b0 vddi 0 inv wnl=5 wpl=13
+XB1b1 b1_i b1_x vddi 0 inv wnl=5 wpl=13
+XB2b1 b1_x b1 vddi 0 inv wnl=5 wpl=13
+XB1b2 b2_i b2_x vddi 0 inv wnl=5 wpl=13
+XB2b2 b2_x b2 vddi 0 inv wnl=5 wpl=13
+XB1b3 b3_i b3_x vddi 0 inv wnl=5 wpl=13
+XB2b3 b3_x b3 vddi 0 inv wnl=5 wpl=13
+XB1cin cin_i cin_x vddi 0 inv wnl=5 wpl=13
+XB2cin cin_x cin vddi 0 inv wnl=5 wpl=13
+X1 a0 a1 a2 a3 b0 b1 b2 b3 cin clk sq0 sq1 sq2 sq3 coutq vdd 0 cla4_full_ts_post
+XLsq0 sq0 ncsq0 vddl 0 inv wnl=10 wpl=20
+XLsq1 sq1 ncsq1 vddl 0 inv wnl=10 wpl=20
+XLsq2 sq2 ncsq2 vddl 0 inv wnl=10 wpl=20
+XLsq3 sq3 ncsq3 vddl 0 inv wnl=10 wpl=20
+XLcoutq coutq nccoutq vddl 0 inv wnl=10 wpl=20
+.tran 1p 1.373100e-08
+.control
+  run
+  * average power over clock edges 2 to 12 (10 cycles)
+  meas tran q INTEG i(vdd) FROM=1.830800e-09 TO=1.098480e-08
+  let p_uW = -q*1.8/9.154000e-09*1e6
+  let e_fJ = p_uW*1e-6*9.154000e-10*1e15
+  let pdp_fJ = p_uW*1e-6*757.1e-12*1e15
+  echo "P_avg = $&p_uW uW, energy per cycle = $&e_fJ fJ, PDP = P_avg x 757.1 ps = $&pdp_fJ fJ"
+.endc
+.end

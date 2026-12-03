@@ -1,0 +1,165 @@
+* ======================================================================
+* Q2 - TSPC flip-flop clock-to-q, setup and hold time (post-layout, extracted layout dff_tspc).
+* Divijat Somani, 2025102040
+* Netlist: POST-LAYOUT (extracted from the Magic layout, with its parasitic capacitances).
+*
+* Clock and data each reach the flip-flop through two unit inverters; q drives
+* three unit inverters. Capture edge at 8 ns.
+* t_cq:  clock 50% to q 50%, data changed 1.5 ns before the edge.
+* Setup: the data edge is moved closer to the clock edge step by step; setup is
+*        the data-to-clock offset (at the flip-flop pins) at which t_cq has
+*        grown by 10%. Found for both data directions; the larger is quoted.
+* Hold:  the worst capture (d falling) with the data returning H ps after the
+*        edge, H in 1 ps steps; hold is the smallest H that still captures.
+* Prints: t_cq 139.4 / 159.6 ps, setup 120.3 ps, hold 38 ps.
+*
+* Run from this folder:  ngspice ff_timing_post.cir
+* ======================================================================
+.include ../../../1_Schematics_and_Layout/pre_layout_schematic/models/TSMC_180nm.txt
+.param SUPPLY = 1.8
+.param LAMBDA = 0.09u
+.include ../../../1_Schematics_and_Layout/pre_layout_schematic/inv.sp
+.include ../../../1_Schematics_and_Layout/post_layout_netlist/dff_post.sp
+VDDF vddf 0 1.8
+VDDE vdde 0 1.8
+* 250 MHz clock (rising edges at 4, 8 ns); the capture edge is the one at 8 ns
+Vclk clk_i 0 PULSE(0 1.8 4n 50p 50p 1.95n 4n)
+XC1 clk_i clk_x vdde 0 inv wnl=5 wpl=13
+XC2 clk_x clk   vdde 0 inv wnl=5 wpl=13
+* data: one step from vlo to vhi at tdel, back to vlo after pw
+.param vlo=0 vhi=1.8 tdel=6.5n pw=10n
+Vin d_i 0 PULSE({vlo} {vhi} {tdel} 50p 50p {pw} 40n)
+XD1 d_i d_x vdde 0 inv wnl=5 wpl=13
+XD2 d_x d   vdde 0 inv wnl=5 wpl=13
+X1  d clk q vddf 0 dff_post
+* q drives three unit gate inputs, as in the adder
+XL1 q nc1 vdde 0 inv wnl=5 wpl=13
+XL2 q nc2 vdde 0 inv wnl=5 wpl=13
+XL3 q nc3 vdde 0 inv wnl=5 wpl=13
+
+.tran 1p 12n
+
+.control
+  echo "=== q rises (d: 0 -> 1) ==="
+  alterparam vlo=0
+  alterparam vhi=1.8
+  alterparam pw=10n
+  * t_cq with the data 1.5 ns before the capture edge
+  alterparam tdel=6.5n
+  reset
+  run
+  meas tran tc WHEN v(clk)=0.9 RISE=1 TD=7.7n
+  meas tran tq WHEN v(q)=0.9 RISE=1 TD=7.7n
+  let nom = (tq-tc)*1e12
+  set nom_rise = $&nom
+  echo "t_cq = $&nom ps"
+  * setup: move the data edge towards the clock edge until the capture fails;
+  * offset = clock 50% - data 50% at the flip-flop pins; setup is the offset at
+  * which t_cq has grown by 10%, interpolated between neighbouring points
+  set havep = 0
+  set su_rise = none
+  foreach L 1500 1000 700 500 400 350 300 260 230 200 180 160 150 140 130 120 110 100 90 80 70 60 50 40 30 20 10 0 -20 -40
+    destroy all
+    let tdv = 8e-9 - $L*1e-12
+    alterparam tdel=$&tdv
+    reset
+    run
+    meas tran qend FIND v(q) AT=9.6n
+    if qend lt 1.62
+      echo "  data $L ps before the edge: not captured"
+      break
+    end
+    meas tran td WHEN v(d)=0.9 RISE=1 TD=6.5n
+    meas tran tc WHEN v(clk)=0.9 RISE=1 TD=7.7n
+    meas tran tq WHEN v(q)=0.9 RISE=1 TD=7.7n
+    let ofs = (tc-td)*1e12
+    let tcq = (tq-tc)*1e12
+    echo "  offset $&ofs ps: t_cq $&tcq ps"
+    let lim = $nom_rise*1.1
+    if $havep eq 1
+      let pofs = $pofs
+      let ptcq = $ptcq
+      if (tcq ge lim) and (ptcq le lim)
+        let s = ofs + (pofs-ofs)*(tcq-lim)/(tcq-ptcq)
+        set su_rise = $&s
+      end
+    end
+    set pofs = $&ofs
+    set ptcq = $&tcq
+    set havep = 1
+  end
+  echo "setup time (t_cq + 10%) = $su_rise ps"
+  echo "=== q falls (d: 1 -> 0) ==="
+  alterparam vlo=1.8
+  alterparam vhi=0
+  alterparam pw=10n
+  * t_cq with the data 1.5 ns before the capture edge
+  alterparam tdel=6.5n
+  reset
+  run
+  meas tran tc WHEN v(clk)=0.9 RISE=1 TD=7.7n
+  meas tran tq WHEN v(q)=0.9 FALL=1 TD=7.7n
+  let nom = (tq-tc)*1e12
+  set nom_fall = $&nom
+  echo "t_cq = $&nom ps"
+  * setup: move the data edge towards the clock edge until the capture fails;
+  * offset = clock 50% - data 50% at the flip-flop pins; setup is the offset at
+  * which t_cq has grown by 10%, interpolated between neighbouring points
+  set havep = 0
+  set su_fall = none
+  foreach L 1500 1000 700 500 400 350 300 260 230 200 180 160 150 140 130 120 110 100 90 80 70 60 50 40 30 20 10 0 -20 -40
+    destroy all
+    let tdv = 8e-9 - $L*1e-12
+    alterparam tdel=$&tdv
+    reset
+    run
+    meas tran qend FIND v(q) AT=9.6n
+    if qend gt 0.18
+      echo "  data $L ps before the edge: not captured"
+      break
+    end
+    meas tran td WHEN v(d)=0.9 FALL=1 TD=6.5n
+    meas tran tc WHEN v(clk)=0.9 RISE=1 TD=7.7n
+    meas tran tq WHEN v(q)=0.9 FALL=1 TD=7.7n
+    let ofs = (tc-td)*1e12
+    let tcq = (tq-tc)*1e12
+    echo "  offset $&ofs ps: t_cq $&tcq ps"
+    let lim = $nom_fall*1.1
+    if $havep eq 1
+      let pofs = $pofs
+      let ptcq = $ptcq
+      if (tcq ge lim) and (ptcq le lim)
+        let s = ofs + (pofs-ofs)*(tcq-lim)/(tcq-ptcq)
+        set su_fall = $&s
+      end
+    end
+    set pofs = $&ofs
+    set ptcq = $&tcq
+    set havep = 1
+  end
+  echo "setup time (t_cq + 10%) = $su_fall ps"
+  echo "=== hold, worst capture (q falls, d: 1 -> 0) ==="
+  * d falls 1.2 ns before the capture edge and rises back H ps after it;
+  * the capture is correct if q is still low 1.6 ns after the edge
+  alterparam vlo=1.8
+  alterparam vhi=0
+  alterparam tdel=6.8n
+  set hold = none
+  foreach H 41 40 39 38 37 36 35 34 33 32 31 30 29
+    destroy all
+    let pwv = 1.2e-9 + $H*1e-12 - 50e-12
+    alterparam pw=$&pwv
+    reset
+    run
+    meas tran qend FIND v(q) AT=9.6n
+    echo "  d back after $H ps: q = $&qend V"
+    if qend lt 0.18
+      set hold = $H
+    end
+  end
+  echo "hold time = $hold ps"
+  echo ""
+  echo "SUMMARY (post-layout): t_cq rise $nom_rise ps, t_cq fall $nom_fall ps"
+  echo "  setup rise $su_rise ps, setup fall $su_fall ps (the larger one is quoted), hold $hold ps"
+.endc
+.end

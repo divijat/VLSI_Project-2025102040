@@ -1,0 +1,129 @@
+* ======================================================================
+* Q9 - The brief's vector A = 1111, B = 0000, Cin toggling (pre-layout, schematic).
+* Divijat Somani, 2025102040
+* Netlist: PRE-LAYOUT (schematic netlist, no layout parasitics).
+*
+* Two cases: Cin rises, and Cin falls, each after all inputs have been held
+* steady for 4 ns. Inputs through two unit inverters, every output driving one
+* 20/10 lambda load inverter.
+* Prints the Cin -> output delay of all five outputs for both cases; worst 411.4 ps (s3, Cin 1 -> 0).
+*
+* Run from this folder:  ngspice brief_vector_pre.cir
+* ======================================================================
+.include ../../../1_Schematics_and_Layout/pre_layout_schematic/models/TSMC_180nm.txt
+.param SUPPLY = 1.8
+.param LAMBDA = 0.09u
+.include ../../../1_Schematics_and_Layout/pre_layout_schematic/inv.sp
+.include ../../../1_Schematics_and_Layout/pre_layout_schematic/lib_gates.sp
+.include ../../../1_Schematics_and_Layout/pre_layout_schematic/cla4_core.sp
+Vdd vdd 0 1.8
+VddL vddl 0 1.8
+* input values before (..b) and after (..a) the edge at 4 ns, set per case below
+.param a0b=0 a0a=0 a1b=0 a1a=0 a2b=0 a2a=0 a3b=0 a3a=0 b0b=0 b0a=0 b1b=0 b1a=0 b2b=0 b2a=0 b3b=0 b3a=0 cinb=0 cina=0
+Va0 a0_i 0 PWL(0 {a0b} 4n {a0b} 4.05n {a0a} 10n {a0a})
+Va1 a1_i 0 PWL(0 {a1b} 4n {a1b} 4.05n {a1a} 10n {a1a})
+Va2 a2_i 0 PWL(0 {a2b} 4n {a2b} 4.05n {a2a} 10n {a2a})
+Va3 a3_i 0 PWL(0 {a3b} 4n {a3b} 4.05n {a3a} 10n {a3a})
+Vb0 b0_i 0 PWL(0 {b0b} 4n {b0b} 4.05n {b0a} 10n {b0a})
+Vb1 b1_i 0 PWL(0 {b1b} 4n {b1b} 4.05n {b1a} 10n {b1a})
+Vb2 b2_i 0 PWL(0 {b2b} 4n {b2b} 4.05n {b2a} 10n {b2a})
+Vb3 b3_i 0 PWL(0 {b3b} 4n {b3b} 4.05n {b3a} 10n {b3a})
+Vcin cin_i 0 PWL(0 {cinb} 4n {cinb} 4.05n {cina} 10n {cina})
+* every input reaches the core through two unit inverters
+XB1a0 a0_i a0_x vdd 0 inv wnl=5 wpl=13
+XB2a0 a0_x a0   vdd 0 inv wnl=5 wpl=13
+XB1a1 a1_i a1_x vdd 0 inv wnl=5 wpl=13
+XB2a1 a1_x a1   vdd 0 inv wnl=5 wpl=13
+XB1a2 a2_i a2_x vdd 0 inv wnl=5 wpl=13
+XB2a2 a2_x a2   vdd 0 inv wnl=5 wpl=13
+XB1a3 a3_i a3_x vdd 0 inv wnl=5 wpl=13
+XB2a3 a3_x a3   vdd 0 inv wnl=5 wpl=13
+XB1b0 b0_i b0_x vdd 0 inv wnl=5 wpl=13
+XB2b0 b0_x b0   vdd 0 inv wnl=5 wpl=13
+XB1b1 b1_i b1_x vdd 0 inv wnl=5 wpl=13
+XB2b1 b1_x b1   vdd 0 inv wnl=5 wpl=13
+XB1b2 b2_i b2_x vdd 0 inv wnl=5 wpl=13
+XB2b2 b2_x b2   vdd 0 inv wnl=5 wpl=13
+XB1b3 b3_i b3_x vdd 0 inv wnl=5 wpl=13
+XB2b3 b3_x b3   vdd 0 inv wnl=5 wpl=13
+XB1cin cin_i cin_x vdd 0 inv wnl=5 wpl=13
+XB2cin cin_x cin   vdd 0 inv wnl=5 wpl=13
+X1 a0 a1 a2 a3 b0 b1 b2 b3 cin s0 s1 s2 s3 cout cout_n vdd 0 cla4_core
+* every output drives one 20/10 lambda load inverter
+XLs0 s0 ncs0 vddl 0 inv wnl=10 wpl=20
+XLs1 s1 ncs1 vddl 0 inv wnl=10 wpl=20
+XLs2 s2 ncs2 vddl 0 inv wnl=10 wpl=20
+XLs3 s3 ncs3 vddl 0 inv wnl=10 wpl=20
+XLcout cout nccout vddl 0 inv wnl=10 wpl=20
+
+.tran 1p 9n
+
+.control
+  * A = 1111, B = 0000, Cin 0 -> 1
+  alterparam a0b=1.8
+  alterparam a0a=1.8
+  alterparam a1b=1.8
+  alterparam a1a=1.8
+  alterparam a2b=1.8
+  alterparam a2a=1.8
+  alterparam a3b=1.8
+  alterparam a3a=1.8
+  alterparam b0b=0
+  alterparam b0a=0
+  alterparam b1b=0
+  alterparam b1a=0
+  alterparam b2b=0
+  alterparam b2a=0
+  alterparam b3b=0
+  alterparam b3a=0
+  alterparam cinb=0
+  alterparam cina=1.8
+  reset
+  run
+  meas tran tin WHEN v(cin)=0.9 CROSS=1 TD=3.5n
+  meas tran t_s0 WHEN v(s0)=0.9 CROSS=1 TD=3.5n
+  let d_s0 = (t_s0 - tin)*1e12
+  meas tran t_s1 WHEN v(s1)=0.9 CROSS=1 TD=3.5n
+  let d_s1 = (t_s1 - tin)*1e12
+  meas tran t_s2 WHEN v(s2)=0.9 CROSS=1 TD=3.5n
+  let d_s2 = (t_s2 - tin)*1e12
+  meas tran t_s3 WHEN v(s3)=0.9 CROSS=1 TD=3.5n
+  let d_s3 = (t_s3 - tin)*1e12
+  meas tran t_cout WHEN v(cout)=0.9 CROSS=1 TD=3.5n
+  let d_cout = (t_cout - tin)*1e12
+  echo "Cin 0 -> 1:  s0 $&d_s0  s1 $&d_s1  s2 $&d_s2  s3 $&d_s3  c4 $&d_cout ps"
+  * A = 1111, B = 0000, Cin 1 -> 0
+  alterparam a0b=1.8
+  alterparam a0a=1.8
+  alterparam a1b=1.8
+  alterparam a1a=1.8
+  alterparam a2b=1.8
+  alterparam a2a=1.8
+  alterparam a3b=1.8
+  alterparam a3a=1.8
+  alterparam b0b=0
+  alterparam b0a=0
+  alterparam b1b=0
+  alterparam b1a=0
+  alterparam b2b=0
+  alterparam b2a=0
+  alterparam b3b=0
+  alterparam b3a=0
+  alterparam cinb=1.8
+  alterparam cina=0
+  reset
+  run
+  meas tran tin WHEN v(cin)=0.9 CROSS=1 TD=3.5n
+  meas tran t_s0 WHEN v(s0)=0.9 CROSS=1 TD=3.5n
+  let d_s0 = (t_s0 - tin)*1e12
+  meas tran t_s1 WHEN v(s1)=0.9 CROSS=1 TD=3.5n
+  let d_s1 = (t_s1 - tin)*1e12
+  meas tran t_s2 WHEN v(s2)=0.9 CROSS=1 TD=3.5n
+  let d_s2 = (t_s2 - tin)*1e12
+  meas tran t_s3 WHEN v(s3)=0.9 CROSS=1 TD=3.5n
+  let d_s3 = (t_s3 - tin)*1e12
+  meas tran t_cout WHEN v(cout)=0.9 CROSS=1 TD=3.5n
+  let d_cout = (t_cout - tin)*1e12
+  echo "Cin 1 -> 0:  s0 $&d_s0  s1 $&d_s1  s2 $&d_s2  s3 $&d_s3  c4 $&d_cout ps"
+.endc
+.end

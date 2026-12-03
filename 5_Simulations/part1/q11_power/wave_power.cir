@@ -1,0 +1,249 @@
+* ======================================================================
+* Q11 - Average power and supply current of the full circuit, post-layout
+* (extracted layout cla4_full_ts). Report figure: supply current.
+* Divijat Somani, 2025102040
+* Netlist: POST-LAYOUT (extracted from the Magic layout, with its parasitic capacitances).
+*
+* 12 clock cycles at 994 MHz (T = 1006.2 ps), the measured post-layout maximum
+* clock. A new input vector every cycle, changed mid-cycle. The circuit has its own
+* supply, so the input buffers and output loads are not counted.
+* Prints P_avg = VDD x (charge from VDD) / time, over the 10 cycles from clock
+* edge 2 to edge 12: 3572.1 uW. PDP = P_avg x 757.1 ps = 2704.4 fJ.
+* Plots the supply current.
+*
+* Input vectors:
+*   vector   A   B  cin   A+B+cin   applied from
+*      0     0   0   0        0        0.00 ns
+*      1    15  15   1       31        1.51 ns
+*      2     5  10   0       15        2.52 ns
+*      3    10   5   1       16        3.52 ns
+*      4    15   0   1       16        4.53 ns
+*      5     0  15   0       15        5.53 ns
+*      6     7   9   1       17        6.54 ns
+*      7     9   7   0       16        7.55 ns
+*      8     3  12   1       16        8.55 ns
+*      9    12   3   0       15       9.56 ns
+*     10     6   6   1       13       10.57 ns
+*     11     1  14   0       15       11.57 ns
+*
+* Run from this folder:  ngspice wave_power.cir
+* ======================================================================
+.include ../../../1_Schematics_and_Layout/pre_layout_schematic/models/TSMC_180nm.txt
+.param SUPPLY = 1.8
+.param LAMBDA = 0.09u
+.include ../../../1_Schematics_and_Layout/pre_layout_schematic/inv.sp
+.include ../../../1_Schematics_and_Layout/post_layout_netlist/cla4_full_ts_post.sp
+
+* the circuit has its own supply so its current is not mixed with the
+* input buffers or the output load
+Vdd  vdd  0 1.8
+Vddi vddi 0 1.8
+Vddl vddl 0 1.8
+Vclk clk 0 PULSE(0 1.8 1.0062n 50p 50p 0.45310n 1.0062n)
+* input sources, each through two unit inverters for a realistic slope
+Va0 a0_i 0 PWL(0 0.0
++ 1.5093n 0.0
++ 1.5593n 1.8
++ 3.5217n 1.8
++ 3.5717n 0.0
++ 4.5279n 0.0
++ 4.5779n 1.8
++ 5.5341n 1.8
++ 5.5841n 0.0
++ 6.5403n 0.0
++ 6.5903n 1.8
++ 9.5589n 1.8
++ 9.6089n 0.0
++ 11.5713n 0.0
++ 11.6213n 1.8
++ 15.0930n 1.8)
+Va1 a1_i 0 PWL(0 0.0
++ 1.5093n 0.0
++ 1.5593n 1.8
++ 2.5155n 1.8
++ 2.5655n 0.0
++ 3.5217n 0.0
++ 3.5717n 1.8
++ 5.5341n 1.8
++ 5.5841n 0.0
++ 6.5403n 0.0
++ 6.5903n 1.8
++ 7.5465n 1.8
++ 7.5965n 0.0
++ 8.5527n 0.0
++ 8.6027n 1.8
++ 9.5589n 1.8
++ 9.6089n 0.0
++ 10.5651n 0.0
++ 10.6151n 1.8
++ 11.5713n 1.8
++ 11.6213n 0.0
++ 15.0930n 0.0)
+Va2 a2_i 0 PWL(0 0.0
++ 1.5093n 0.0
++ 1.5593n 1.8
++ 3.5217n 1.8
++ 3.5717n 0.0
++ 4.5279n 0.0
++ 4.5779n 1.8
++ 5.5341n 1.8
++ 5.5841n 0.0
++ 6.5403n 0.0
++ 6.5903n 1.8
++ 7.5465n 1.8
++ 7.5965n 0.0
++ 9.5589n 0.0
++ 9.6089n 1.8
++ 11.5713n 1.8
++ 11.6213n 0.0
++ 15.0930n 0.0)
+Va3 a3_i 0 PWL(0 0.0
++ 1.5093n 0.0
++ 1.5593n 1.8
++ 2.5155n 1.8
++ 2.5655n 0.0
++ 3.5217n 0.0
++ 3.5717n 1.8
++ 5.5341n 1.8
++ 5.5841n 0.0
++ 7.5465n 0.0
++ 7.5965n 1.8
++ 8.5527n 1.8
++ 8.6027n 0.0
++ 9.5589n 0.0
++ 9.6089n 1.8
++ 10.5651n 1.8
++ 10.6151n 0.0
++ 15.0930n 0.0)
+Vb0 b0_i 0 PWL(0 0.0
++ 1.5093n 0.0
++ 1.5593n 1.8
++ 2.5155n 1.8
++ 2.5655n 0.0
++ 3.5217n 0.0
++ 3.5717n 1.8
++ 4.5279n 1.8
++ 4.5779n 0.0
++ 5.5341n 0.0
++ 5.5841n 1.8
++ 8.5527n 1.8
++ 8.6027n 0.0
++ 9.5589n 0.0
++ 9.6089n 1.8
++ 10.5651n 1.8
++ 10.6151n 0.0
++ 15.0930n 0.0)
+Vb1 b1_i 0 PWL(0 0.0
++ 1.5093n 0.0
++ 1.5593n 1.8
++ 3.5217n 1.8
++ 3.5717n 0.0
++ 5.5341n 0.0
++ 5.5841n 1.8
++ 6.5403n 1.8
++ 6.5903n 0.0
++ 7.5465n 0.0
++ 7.5965n 1.8
++ 8.5527n 1.8
++ 8.6027n 0.0
++ 9.5589n 0.0
++ 9.6089n 1.8
++ 15.0930n 1.8)
+Vb2 b2_i 0 PWL(0 0.0
++ 1.5093n 0.0
++ 1.5593n 1.8
++ 2.5155n 1.8
++ 2.5655n 0.0
++ 3.5217n 0.0
++ 3.5717n 1.8
++ 4.5279n 1.8
++ 4.5779n 0.0
++ 5.5341n 0.0
++ 5.5841n 1.8
++ 6.5403n 1.8
++ 6.5903n 0.0
++ 7.5465n 0.0
++ 7.5965n 1.8
++ 9.5589n 1.8
++ 9.6089n 0.0
++ 10.5651n 0.0
++ 10.6151n 1.8
++ 15.0930n 1.8)
+Vb3 b3_i 0 PWL(0 0.0
++ 1.5093n 0.0
++ 1.5593n 1.8
++ 3.5217n 1.8
++ 3.5717n 0.0
++ 5.5341n 0.0
++ 5.5841n 1.8
++ 7.5465n 1.8
++ 7.5965n 0.0
++ 8.5527n 0.0
++ 8.6027n 1.8
++ 9.5589n 1.8
++ 9.6089n 0.0
++ 11.5713n 0.0
++ 11.6213n 1.8
++ 15.0930n 1.8)
+Vcin cin_i 0 PWL(0 0.0
++ 1.5093n 0.0
++ 1.5593n 1.8
++ 2.5155n 1.8
++ 2.5655n 0.0
++ 3.5217n 0.0
++ 3.5717n 1.8
++ 5.5341n 1.8
++ 5.5841n 0.0
++ 6.5403n 0.0
++ 6.5903n 1.8
++ 7.5465n 1.8
++ 7.5965n 0.0
++ 8.5527n 0.0
++ 8.6027n 1.8
++ 9.5589n 1.8
++ 9.6089n 0.0
++ 10.5651n 0.0
++ 10.6151n 1.8
++ 11.5713n 1.8
++ 11.6213n 0.0
++ 15.0930n 0.0)
+XB1a0 a0_i a0_x vddi 0 inv wnl=5 wpl=13
+XB2a0 a0_x a0   vddi 0 inv wnl=5 wpl=13
+XB1a1 a1_i a1_x vddi 0 inv wnl=5 wpl=13
+XB2a1 a1_x a1   vddi 0 inv wnl=5 wpl=13
+XB1a2 a2_i a2_x vddi 0 inv wnl=5 wpl=13
+XB2a2 a2_x a2   vddi 0 inv wnl=5 wpl=13
+XB1a3 a3_i a3_x vddi 0 inv wnl=5 wpl=13
+XB2a3 a3_x a3   vddi 0 inv wnl=5 wpl=13
+XB1b0 b0_i b0_x vddi 0 inv wnl=5 wpl=13
+XB2b0 b0_x b0   vddi 0 inv wnl=5 wpl=13
+XB1b1 b1_i b1_x vddi 0 inv wnl=5 wpl=13
+XB2b1 b1_x b1   vddi 0 inv wnl=5 wpl=13
+XB1b2 b2_i b2_x vddi 0 inv wnl=5 wpl=13
+XB2b2 b2_x b2   vddi 0 inv wnl=5 wpl=13
+XB1b3 b3_i b3_x vddi 0 inv wnl=5 wpl=13
+XB2b3 b3_x b3   vddi 0 inv wnl=5 wpl=13
+XB1cin cin_i cin_x vddi 0 inv wnl=5 wpl=13
+XB2cin cin_x cin   vddi 0 inv wnl=5 wpl=13
+X1 a0 a1 a2 a3 b0 b1 b2 b3 cin clk sq0 sq1 sq2 sq3 coutq vdd 0 cla4_full_ts_post
+XLsq0 sq0 ncsq0 vddl 0 inv wnl=10 wpl=20
+XLsq1 sq1 ncsq1 vddl 0 inv wnl=10 wpl=20
+XLsq2 sq2 ncsq2 vddl 0 inv wnl=10 wpl=20
+XLsq3 sq3 ncsq3 vddl 0 inv wnl=10 wpl=20
+XLcoutq coutq nccoutq vddl 0 inv wnl=10 wpl=20
+
+.tran 1p 15.093n
+
+.control
+  run
+  * average power over clock edges 2 to 12 (10 cycles)
+  meas tran q INTEG i(vdd) FROM=2.0124e-09 TO=1.20744e-08
+  let p_uW = -q*1.8/1.0062e-08*1e6
+  let pdp_fJ = p_uW*1e-6*757.1e-12*1e15
+  echo "P_avg over 10 cycles = $&p_uW uW,  PDP = $&pdp_fJ fJ"
+  * current drawn from the circuit's own supply, in mA
+  let idd_mA = -i(vdd)*1000
+  set curplottitle="DivijatSomani-2025102040-Q11-SupplyCurrent"
+  plot idd_mA xlabel "time (s)" ylabel "I(VDD) (mA)"
+.endc
+.end

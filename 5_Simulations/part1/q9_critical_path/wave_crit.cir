@@ -1,0 +1,71 @@
+* ======================================================================
+* Q9 - Critical path of the CLA core, post-layout (extracted layout cla4_core_ts).
+* Report figure: critical path.
+* Divijat Somani, 2025102040
+* Netlist: POST-LAYOUT (extracted from the Magic layout, with its parasitic capacitances).
+*
+* The worst transition of the core, found by simulating all 4,608 single-input
+* transitions: a=5, b=9, cin=0, then a1 rises and s3 falls. All inputs are held
+* steady for 4 ns first, so the circuit has settled. Inputs through two unit
+* inverters, every output driving one 20/10 lambda load inverter.
+* Prints the a1 -> s3 delay, 50% to 50%: 757.1 ps (core t_pd,max, post-layout).
+*
+* Run from this folder:  ngspice wave_crit.cir
+* ======================================================================
+.include ../../../1_Schematics_and_Layout/pre_layout_schematic/models/TSMC_180nm.txt
+.param SUPPLY = 1.8
+.param LAMBDA = 0.09u
+.include ../../../1_Schematics_and_Layout/pre_layout_schematic/inv.sp
+.include ../../../1_Schematics_and_Layout/post_layout_netlist/cla4_core_ts_post.sp
+
+Vdd  vdd  0 1.8
+Vddi vddi 0 1.8
+Vddl vddl 0 1.8
+Va0 a0_i 0 1.8
+Va1 a1_i 0 PWL(0 0.0 4n 0.0 4.05n 1.8 10n 1.8)
+Va2 a2_i 0 1.8
+Va3 a3_i 0 0.0
+Vb0 b0_i 0 1.8
+Vb1 b1_i 0 0.0
+Vb2 b2_i 0 0.0
+Vb3 b3_i 0 1.8
+Vcin cin_i 0 0.0
+XB1a0 a0_i a0_x vddi 0 inv wnl=5 wpl=13
+XB2a0 a0_x a0   vddi 0 inv wnl=5 wpl=13
+XB1a1 a1_i a1_x vddi 0 inv wnl=5 wpl=13
+XB2a1 a1_x a1   vddi 0 inv wnl=5 wpl=13
+XB1a2 a2_i a2_x vddi 0 inv wnl=5 wpl=13
+XB2a2 a2_x a2   vddi 0 inv wnl=5 wpl=13
+XB1a3 a3_i a3_x vddi 0 inv wnl=5 wpl=13
+XB2a3 a3_x a3   vddi 0 inv wnl=5 wpl=13
+XB1b0 b0_i b0_x vddi 0 inv wnl=5 wpl=13
+XB2b0 b0_x b0   vddi 0 inv wnl=5 wpl=13
+XB1b1 b1_i b1_x vddi 0 inv wnl=5 wpl=13
+XB2b1 b1_x b1   vddi 0 inv wnl=5 wpl=13
+XB1b2 b2_i b2_x vddi 0 inv wnl=5 wpl=13
+XB2b2 b2_x b2   vddi 0 inv wnl=5 wpl=13
+XB1b3 b3_i b3_x vddi 0 inv wnl=5 wpl=13
+XB2b3 b3_x b3   vddi 0 inv wnl=5 wpl=13
+XB1cin cin_i cin_x vddi 0 inv wnl=5 wpl=13
+XB2cin cin_x cin   vddi 0 inv wnl=5 wpl=13
+X1 a0 a1 a2 a3 b0 b1 b2 b3 cin s0 s1 s2 s3 cout cout_n vdd 0 cla4_core_ts_post
+XLs0 s0 ncs0 vddl 0 inv wnl=10 wpl=20
+XLs1 s1 ncs1 vddl 0 inv wnl=10 wpl=20
+XLs2 s2 ncs2 vddl 0 inv wnl=10 wpl=20
+XLs3 s3 ncs3 vddl 0 inv wnl=10 wpl=20
+XLcout cout nccout vddl 0 inv wnl=10 wpl=20
+
+.tran 1p 9n
+
+.control
+  run
+  meas tran tin  WHEN v(a1)=0.9 CROSS=1 TD=3.5n
+  meas tran tout WHEN v(s3)=0.9 CROSS=1 TD=3.5n
+  let d = (tout - tin)*1e12
+  echo "a1 -> s3 delay = $&d ps  (a1 crosses 0.9 V at $&tin s, s3 at $&tout s)"
+  * flat line = the 50% level, 0.9 V
+  let half = v(a1)*0 + 0.9
+  set curplottitle="DivijatSomani-2025102040-Q9-CriticalPath"
+  plot v(a1) v(s3) half xlimit 3.8n 5.2n xlabel "time (s)" ylabel "V"
+.endc
+.end
